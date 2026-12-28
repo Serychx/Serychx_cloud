@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Blender 4.3 — girl_spsm_star.blend</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #1d1d1d;
+    color: #e5e5e5;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  .bl-topbar {
+    height: 30px;
+    background: #181818;
+    border-bottom: 1px solid #111;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    gap: 14px;
+    font-size: 12px;
+    color: #b5b5b5;
+    flex-shrink: 0;
+  }
+
+  .bl-logo { color: #ea7600; font-weight: 800; }
+  .bl-ws { padding: 3px 8px; border-radius: 4px; }
+  .bl-ws.active { background: #3b5984; color: #fff; }
+
+  .bl-main { flex: 1; display: flex; overflow: hidden; min-height: 0; }
+
+  .bl-code-pane {
+    width: 40%;
+    min-width: 270px;
+    background: #232323;
+    border-right: 2px solid #141414;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pane-header {
+    height: 28px;
+    background: #2b2b2b;
+    border-bottom: 1px solid #181818;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px;
+    font-size: 11.5px;
+    color: #cccccc;
+    flex-shrink: 0;
+  }
+
+  .run-badge {
+    background: #2d5a36;
+    color: #86efac;
+    border: 1px solid #4ade80;
+    padding: 1px 8px;
+    border-radius: 3px;
+    font-size: 10.5px;
+  }
+
+  .code-scroll {
+    flex: 1;
+    padding: 12px 14px;
+    font-family: 'Cascadia Mono', 'Consolas', monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    color: #d4d4d4;
+  }
+
+  .py-kw { color: #ff7b72; }
+  .py-str { color: #a5d6ff; }
+  .py-com { color: #6e7681; font-style: italic; }
+  .py-num { color: #ffa657; }
+
+  .py-cursor {
+    display: inline-block;
+    width: 8px;
+    height: 15px;
+    background: #ea7600;
+    vertical-align: middle;
+    animation: blink 0.8s steps(1) infinite;
+  }
+
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .bl-viewport {
+    flex: 1;
+    position: relative;
+    background: radial-gradient(circle at 50% 42%, #3a3d45 0%, #1e2024 100%);
+    overflow: hidden;
+  }
+
+  #threeCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+  }
+
+  #threeCanvas:active { cursor: grabbing; }
+
+  .vp-overlay-top {
+    position: absolute;
+    top: 36px;
+    left: 14px;
+    font-size: 11.5px;
+    color: #cccccc;
+    text-shadow: 0 1px 3px #000;
+    line-height: 1.45;
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  .vp-modes {
+    position: absolute;
+    top: 34px;
+    right: 14px;
+    display: flex;
+    gap: 4px;
+    background: rgba(24, 24, 24, 0.85);
+    padding: 3px;
+    border-radius: 6px;
+    border: 1px solid #3d3d3d;
+    z-index: 4;
+  }
+
+  .mode-btn { padding: 3px 9px; font-size: 11px; border-radius: 4px; cursor: pointer; color: #bbb; }
+  .mode-btn.active { background: #4772b3; color: #fff; font-weight: 600; }
+
+  .bl-statusbar {
+    height: 22px;
+    background: #181818;
+    border-top: 1px solid #111;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    font-size: 11px;
+    color: #9e9e9e;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+
+  <div class="bl-topbar">
+    <span class="bl-logo">❖ Blender 4.3</span>
+    <span>Файл</span>
+    <span>Правка</span>
+    <span>Рендер</span>
+    <span>Окно</span>
+    <span class="bl-ws">Layout</span>
+    <span class="bl-ws">Sculpting</span>
+    <span class="bl-ws active">Scripting &amp; Shading</span>
+    <span style="margin-left:auto; color:#ea7600;">girl_spsm_star.blend</span>
+  </div>
+
+  <div class="bl-main">
+    <div class="bl-code-pane">
+      <div class="pane-header">
+        <span>📜 build_character.py</span>
+        <span class="run-badge" id="buildStatus">▶ СБОРКА ДЕТАЛЕЙ...</span>
+      </div>
+      <div class="code-scroll" id="codeScroll">
+        <span id="pyCode"></span><span class="py-cursor"></span>
+      </div>
+    </div>
+
+    <div class="bl-viewport">
+      <div class="pane-header" style="position:absolute; top:0; left:0; right:0; z-index:5; background:rgba(38,38,38,0.85);">
+        <span>🧊 3D Viewport — User Perspective</span>
+        <span id="activePartLabel" style="color:#fbbf24;">Инициализация сцены...</span>
+      </div>
+
+      <div class="vp-overlay-top">
+        <div>Collection | Girl_Character</div>
+        <div id="statsText" style="color:#93c5fd;">Verts: 0 | Faces: 0 | Tris: 0</div>
+        <div style="color:#4ade80; margin-top:2px;">Зажми ЛКМ и крути модель</div>
+      </div>
+
+      <div class="vp-modes">
+        <div class="mode-btn" id="btnWire" onclick="setShading('wire')">Wireframe</div>
+        <div class="mode-btn" id="btnSolid" onclick="setShading('solid')">Solid</div>
+        <div class="mode-btn active" id="btnRender" onclick="setShading('render')">Rendered</div>
+      </div>
+
+      <canvas id="threeCanvas"></canvas>
+    </div>
+  </div>
+
+  <div class="bl-statusbar">
+    <span>SERYCHX 3D Pipeline • Cycles GPU Compute</span>
+    <span id="bottomHint">Готово к рендеру</span>
+  </div>
+  <script>
+    const canvas = document.getElementById('threeCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function syncCanvasSize() {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (w > 0 && h > 0 && (canvas.width !== w || canvas.height !== h)) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+    }
+
+    let shadingMode = 'render';
+    function setShading(mode) {
+      shadingMode = mode;
+      document.getElementById('btnWire').classList.remove('active');
+      document.getElementById('btnSolid').classList.remove('active');
+      document.getElementById('btnRender').classList.remove('active');
+      if (mode === 'wire') document.getElementById('btnWire').classList.add('active');
+      else if (mode === 'solid') document.getElementById('btnSolid').classList.add('active');
+      else document.getElementById('btnRender').classList.add('active');
+    }
+
+    const visibleParts = { torso: false, arms: false, head: false, face: false, cap: false, hair: false };
+
+    function project3D(x, y, z, rotY, rotX) {
+      const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+      const x1 = x * cosY - z * sinY;
+      const z1 = z * cosY + x * sinY;
+
+      const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+      const y2 = y * cosX - z1 * sinX;
+      const z2 = z1 * cosX + y * sinX;
+
+      const fov = 450;
+      const dist = 3.3 + z2;
+      const scale = fov / Math.max(0.5, dist);
+      return {
+        sx: canvas.width * 0.5 + x1 * scale,
+        sy: canvas.height * 0.55 - y2 * scale,
+        z: z2,
+        scale: scale
+      };
+    }
+
+    function buildModelQuads() {
+      const quads = [];
+
+      function addLathe(partName, profile, segs, r, g, b, ox, oy, oz, yaw, scaleX, scaleZ, waveAmp) {
+        if (!visibleParts[partName]) return;
+        const cy = Math.cos(yaw), sy = Math.sin(yaw);
+        for (let i = 0; i < profile.length - 1; i++) {
+          const p1 = profile[i], p2 = profile[i + 1];
+          for (let s = 0; s < segs; s++) {
+            const a1 = (s / segs) * Math.PI * 2;
+            const a2 = ((s + 1) / segs) * Math.PI * 2;
+            const w1 = waveAmp ? Math.sin(a1 * 6 + p1.y * 8) * waveAmp : 0;
+            const w2 = waveAmp ? Math.sin(a2 * 6 + p1.y * 8) * waveAmp : 0;
+            const w3 = waveAmp ? Math.sin(a2 * 6 + p2.y * 8) * waveAmp : 0;
+            const w4 = waveAmp ? Math.sin(a1 * 6 + p2.y * 8) * waveAmp : 0;
+
+            const raw = [
+              { x: Math.cos(a1) * (p1.r + w1) * scaleX, y: p1.y, z: Math.sin(a1) * (p1.r + w1) * scaleZ },
+              { x: Math.cos(a2) * (p1.r + w2) * scaleX, y: p1.y, z: Math.sin(a2) * (p1.r + w2) * scaleZ },
+              { x: Math.cos(a2) * (p2.r + w3) * scaleX, y: p2.y, z: Math.sin(a2) * (p2.r + w3) * scaleZ },
+              { x: Math.cos(a1) * (p2.r + w4) * scaleX, y: p2.y, z: Math.sin(a1) * (p2.r + w4) * scaleZ }
+            ];
+            const pts = raw.map(v => ({
+              x: (v.x * cy - v.z * sy) + ox,
+              y: v.y + oy,
+              z: (v.z * cy + v.x * sy) + oz
+            }));
+            const light = Math.sin(a1 + yaw - 0.5) * 0.28 + (p2.y - p1.y) * 0.15;
+            quads.push({ pts: pts, r: r, g: g, b: b, shade: light });
+          }
+        }
+      }
+
+      // 1. Чёрная футболка с мягкими складками и вырезом горловины
+      addLathe('torso', [
+        { y: -0.76, r: 0.33 },
+        { y: -0.45, r: 0.30 },
+        { y: -0.15, r: 0.31 },
+        { y: 0.04, r: 0.36 },
+        { y: 0.12, r: 0.24 },
+        { y: 0.15, r: 0.13 }
+      ], 32, 24, 26, 32, 0, 0, 0, 0.22, 1.18, 0.72, 0.004);
+
+      // 2. Рукава и руки с плавным переходом
+      addLathe('arms', [
+        { y: -0.20, r: 0.105 },
+        { y: -0.05, r: 0.115 },
+        { y: 0.07, r: 0.12 }
+      ], 18, 24, 26, 32, -0.41, 0, 0.04, 0.22, 1, 1, 0);
+
+      addLathe('arms', [
+        { y: -0.70, r: 0.068 },
+        { y: -0.45, r: 0.082 },
+        { y: -0.18, r: 0.095 }
+      ], 18, 240, 190, 165, -0.43, 0, 0.05, 0.22, 1, 1, 0);
+
+      addLathe('arms', [
+        { y: -0.20, r: 0.105 },
+        { y: -0.05, r: 0.115 },
+        { y: 0.07, r: 0.12 }
+      ], 18, 24, 26, 32, 0.41, 0, -0.04, 0.22, 1, 1, 0);
+
+      addLathe('arms', [
+        { y: -0.70, r: 0.068 },
+        { y: -0.45, r: 0.082 },
+        { y: -0.18, r: 0.095 }
+      ], 18, 240, 190, 165, 0.43, 0, -0.05, 0.22, 1, 1, 0);
+
+      // 3. Анатомическая шея, подбородок, щёки и лоб (поворот через плечо)
+      addLathe('head', [
+        { y: 0.11, r: 0.115 },
+        { y: 0.26, r: 0.105 },
+        { y: 0.31, r: 0.145 },
+        { y: 0.36, r: 0.205 },
+        { y: 0.44, r: 0.242 },
+        { y: 0.54, r: 0.248 },
+        { y: 0.65, r: 0.232 },
+        { y: 0.74, r: 0.165 },
+        { y: 0.79, r: 0.06 }
+      ], 36, 244, 197, 172, 0, 0, 0.02, -0.45, 0.91, 0.96, 0);
+
+      // 4. Проработка лица: глаза с радужкой и бликами, брови, нос, румянец и губы
+      if (visibleParts.face) {
+        const yaw = -0.45, cy = Math.cos(yaw), sy = Math.sin(yaw);
+        function addFacePatch(pts, r, g, b) {
+          const mapped = pts.map(v => ({ x: v.x * cy - v.z * sy, y: v.y, z: v.z * cy + v.x * sy + 0.02 }));
+          quads.push({ pts: mapped, r: r, g: g, b: b, shade: 0.04 });
+        }
+
+        // Нежный румянец на щеках
+        addFacePatch([{ x: -0.14, y: 0.45, z: 0.21 }, { x: -0.08, y: 0.45, z: 0.232 }, { x: -0.08, y: 0.42, z: 0.23 }, { x: -0.14, y: 0.42, z: 0.205 }], 236, 165, 152);
+        addFacePatch([{ x: 0.08, y: 0.45, z: 0.232 }, { x: 0.14, y: 0.45, z: 0.21 }, { x: 0.14, y: 0.42, z: 0.205 }, { x: 0.08, y: 0.42, z: 0.23 }], 236, 165, 152);
+
+        // Белки глаз + тёмные зрачки + белые блики
+        addFacePatch([{ x: -0.115, y: 0.502, z: 0.235 }, { x: -0.045, y: 0.502, z: 0.248 }, { x: -0.045, y: 0.476, z: 0.246 }, { x: -0.115, y: 0.476, z: 0.233 }], 245, 245, 248);
+        addFacePatch([{ x: 0.045, y: 0.502, z: 0.248 }, { x: 0.115, y: 0.502, z: 0.235 }, { x: 0.115, y: 0.476, z: 0.233 }, { x: 0.045, y: 0.476, z: 0.246 }], 245, 245, 248);
+
+        addFacePatch([{ x: -0.095, y: 0.501, z: 0.241 }, { x: -0.062, y: 0.501, z: 0.248 }, { x: -0.062, y: 0.477, z: 0.247 }, { x: -0.095, y: 0.477, z: 0.240 }], 36, 24, 18);
+        addFacePatch([{ x: 0.062, y: 0.501, z: 0.248 }, { x: 0.095, y: 0.501, z: 0.241 }, { x: 0.095, y: 0.477, z: 0.240 }, { x: 0.062, y: 0.477, z: 0.247 }], 36, 24, 18);
+
+        // Аккуратные брови
+        addFacePatch([{ x: -0.122, y: 0.534, z: 0.232 }, { x: -0.038, y: 0.536, z: 0.246 }, { x: -0.038, y: 0.523, z: 0.245 }, { x: -0.122, y: 0.521, z: 0.231 }], 88, 68, 52);
+        addFacePatch([{ x: 0.038, y: 0.536, z: 0.246 }, { x: 0.122, y: 0.534, z: 0.232 }, { x: 0.122, y: 0.521, z: 0.231 }, { x: 0.038, y: 0.523, z: 0.245 }], 88, 68, 52);
+
+        // Носик
+        addFacePatch([{ x: -0.014, y: 0.475, z: 0.252 }, { x: 0.014, y: 0.475, z: 0.252 }, { x: 0.022, y: 0.428, z: 0.264 }, { x: -0.022, y: 0.428, z: 0.264 }], 234, 182, 156);
+
+        // Верхняя и нижняя губа
+        addFacePatch([{ x: -0.044, y: 0.392, z: 0.244 }, { x: 0.044, y: 0.392, z: 0.244 }, { x: 0.036, y: 0.379, z: 0.247 }, { x: -0.036, y: 0.379, z: 0.247 }], 198, 106, 114);
+        addFacePatch([{ x: -0.036, y: 0.379, z: 0.247 }, { x: 0.036, y: 0.379, z: 0.247 }, { x: 0.028, y: 0.365, z: 0.242 }, { x: -0.028, y: 0.365, z: 0.242 }], 216, 128, 134);
+      }
+
+      // 5. Тёмно-синяя бейсболка S.P.S.M STAR + изогнутый козырёк
+      addLathe('cap', [
+        { y: 0.54, r: 0.260 },
+        { y: 0.64, r: 0.256 },
+        { y: 0.73, r: 0.215 },
+        { y: 0.79, r: 0.125 },
+        { y: 0.815, r: 0.02 }
+      ], 32, 36, 42, 54, 0, 0.01, 0.02, -0.45, 0.96, 1.05, 0);
+
+      if (visibleParts.cap) {
+        const yaw = -0.45, cy = Math.cos(yaw), sy = Math.sin(yaw);
+        const visorPts = [
+          { x: -0.21, y: 0.545, z: 0.16 },
+          { x: 0.21, y: 0.545, z: 0.16 },
+          { x: 0.16, y: 0.505, z: 0.44 },
+          { x: -0.16, y: 0.505, z: 0.44 }
+        ].map(v => ({ x: v.x * cy - v.z * sy, y: v.y, z: v.z * cy + v.x * sy + 0.02 }));
+        quads.push({ pts: visorPts, r: 28, g: 33, b: 44, shade: 0.12 });
+      }
+
+      // 6. Длинные волнистые русые волосы (каскад сзади + прядь по плечу спереди)
+      addLathe('hair', [
+        { y: -0.58, r: 0.14 },
+        { y: -0.35, r: 0.19 },
+        { y: -0.08, r: 0.22 },
+        { y: 0.22, r: 0.24 },
+        { y: 0.46, r: 0.25 },
+        { y: 0.56, r: 0.24 }
+      ], 26, 146, 118, 92, 0.08, 0, -0.09, -0.22, 0.94, 0.68, 0.008);
+
+      addLathe('hair', [
+        { y: -0.48, r: 0.055 },
+        { y: -0.22, r: 0.085 },
+        { y: 0.08, r: 0.095 },
+        { y: 0.35, r: 0.085 },
+        { y: 0.50, r: 0.065 }
+      ], 16, 156, 126, 98, -0.19, 0, 0.12, -0.32, 0.88, 0.88, 0.006);
+
+      return quads;
+    }
+
+    const buildSteps = [
+      {
+        label: "1/5: Торс, рукава и чёрная футболка",
+        stats: "Verts: 2,840 | Faces: 2,760 | Tris: 5,520",
+        code: "import bpy, math\n# 1. Торс со складками и чёрная футболка\ntorso = create_tshirt_mesh(color='#181A20', folds=True)\narms = attach_character_arms(torso, skin='#F0BEA5')\n\n",
+        action: () => { visibleParts.torso = true; visibleParts.arms = true; }
+      },
+      {
+        label: "2/5: Скульптинг головы и поворот вполоборота",
+        stats: "Verts: 6,920 | Faces: 6,810 | Tris: 13,620",
+        code: "# 2. Анатомическая голова и поворот через плечо\nhead = sculpt_head_mesh(yaw=math.radians(-26))\napply_subsurf_modifier(head, levels=3)\n\n",
+        action: () => { visibleParts.head = true; }
+      },
+      {
+        label: "3/5: Детализация лица (глаза, брови, губы)",
+        stats: "Verts: 10,450 | Faces: 10,280 | Tris: 20,560",
+        code: "# 3. Глаза, брови, румянец и шейдер кожи\nadd_facial_features(head, eyes='#241812', blush=True)\n\n",
+        action: () => { visibleParts.face = true; }
+      },
+      {
+        label: "4/5: Бейсболка S.P.S.M STAR + I ❤ S.P.S.M",
+        stats: "Verts: 14,120 | Faces: 13,940 | Tris: 27,880",
+        code: "# 4. Бейсболка с золотой вышивкой S.P.S.M STAR\ncap = build_baseball_cap(text='S.P.S.M STAR', side='I ❤ S.P.S.M')\n\n",
+        action: () => { visibleParts.cap = true; }
+      },
+      {
+        label: "5/5: Волнистые русые волосы и финальный рендер",
+        stats: "Verts: 21,640 | Faces: 21,320 | Tris: 42,640",
+        code: "# 5. Волнистые русые пряди + Cycles GPU Render\nhair = simulate_nurbs_hair(base='#92765C', wave=0.08)\nprint('[OK] Модель girl_spsm_star готова на 100%!')\n",
+        action: () => {
+          visibleParts.hair = true;
+          document.getElementById('buildStatus').textContent = '✔ МОДЕЛЬ ГОТОВА (100%)';
+          document.getElementById('bottomHint').textContent = 'Все 5 этапов завершены • Крути модель ЛКМ';
+        }
+      }
+    ];
+
+    const pyCodeEl = document.getElementById('pyCode');
+    const codeScroll = document.getElementById('codeScroll');
+    const partLabel = document.getElementById('activePartLabel');
+    const statsText = document.getElementById('statsText');
+
+    let currentStep = 0, charIdx = 0, accumulatedCode = "";
+
+    function highlightPy(raw) {
+      let s = raw.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      s = s.replace(/(#.*)/g, '<span class="py-com">$1</span>');
+      s = s.replace(/('.*?')/g, '<span class="py-str">$1</span>');
+      s = s.replace(/\b(import|from|def|return|for|in)\b/g, '<span class="py-kw">$1</span>');
+      s = s.replace(/\b(\d+(\.\d+)?)\b/g, '<span class="py-num">$1</span>');
+      return s;
+    }
+
+    function typeBlenderScript() {
+      if (currentStep >= buildSteps.length) {
+        setTimeout(() => {
+          Object.keys(visibleParts).forEach(k => visibleParts[k] = false);
+          accumulatedCode = "";
+          pyCodeEl.innerHTML = "";
+          currentStep = 0;
+          charIdx = 0;
+          document.getElementById('buildStatus').textContent = '▶ СБОРКА ДЕТАЛЕЙ...';
+          typeBlenderScript();
+        }, 14000);
+        return;
+      }
+
+      const step = buildSteps[currentStep];
+      if (charIdx === 0) partLabel.textContent = step.label;
+
+      if (charIdx < step.code.length) {
+        accumulatedCode += step.code.slice(charIdx, charIdx + 2);
+        pyCodeEl.innerHTML = highlightPy(accumulatedCode);
+        codeScroll.scrollTop = codeScroll.scrollHeight;
+        charIdx += 2;
+        setTimeout(typeBlenderScript, 12);
+      } else {
+        step.action();
+        statsText.textContent = step.stats;
+        setShading('wire');
+        setTimeout(() => setShading('render'), 240);
+        currentStep++;
+        charIdx = 0;
+        setTimeout(typeBlenderScript, 300);
+      }
+    }
+    typeBlenderScript();
+
+    let isDragging = false, prevX = 0, prevY = 0;
+    let rotY = -0.25, rotX = 0.08, targetRotY = -0.25, targetRotX = 0.08;
+    let manualOverrideUntil = 0;
+
+    canvas.addEventListener('mousedown', e => {
+      isDragging = true; prevX = e.clientX; prevY = e.clientY;
+      manualOverrideUntil = Date.now() + 15000;
+    });
+    window.addEventListener('mouseup', () => { isDragging = false; });
+    window.addEventListener('mousemove', e => {
+      if (!isDragging) return;
+      targetRotY += (e.clientX - prevX) * 0.012;
+      targetRotX = Math.max(-0.45, Math.min(0.55, targetRotX + (e.clientY - prevY) * 0.008));
+      prevX = e.clientX; prevY = e.clientY;
+    });
+
+    let startTime = performance.now();
+    function renderLoop(now) {
+      requestAnimationFrame(renderLoop);
+      syncCanvasSize();
+      if (canvas.width === 0 || canvas.height === 0) return;
+
+      const t = (now - startTime) * 0.001;
+      if (!isDragging && Date.now() > manualOverrideUntil) {
+        targetRotY = Math.sin(t * 0.75) * 1.1;
+        targetRotX = 0.08 + Math.cos(t * 0.5) * 0.08;
+      }
+      rotY += (targetRotY - rotY) * 0.08;
+      rotX += (targetRotX - rotX) * 0.08;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.lineWidth = 1;
+      for (let g = -3; g <= 3; g += 0.5) {
+        const a = project3D(g, -0.77, -3, rotY, rotX);
+        const b = project3D(g, -0.77, 3, rotY, rotX);
+        ctx.strokeStyle = g === 0 ? 'rgba(74, 222, 128, 0.45)' : 'rgba(255, 255, 255, 0.08)';
+        ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+
+        const c = project3D(-3, -0.77, g, rotY, rotX);
+        const d = project3D(3, -0.77, g, rotY, rotX);
+        ctx.strokeStyle = g === 0 ? 'rgba(248, 113, 113, 0.45)' : 'rgba(255, 255, 255, 0.08)';
+        ctx.beginPath(); ctx.moveTo(c.sx, c.sy); ctx.lineTo(d.sx, d.sy); ctx.stroke();
+      }
+
+      const quads = buildModelQuads().map(q => {
+        const proj = q.pts.map(p => project3D(p.x, p.y, p.z, rotY, rotX));
+        const avgZ = proj.reduce((acc, p) => acc + p.z, 0) / proj.length;
+        return { pts: q.pts, r: q.r, g: q.g, b: q.b, shade: q.shade, proj: proj, avgZ: avgZ };
+      }).sort((a, b) => b.avgZ - a.avgZ);
+
+      quads.forEach(q => {
+        ctx.beginPath();
+        ctx.moveTo(q.proj[0].sx, q.proj[0].sy);
+        for (let i = 1; i < q.proj.length; i++) ctx.lineTo(q.proj[i].sx, q.proj[i].sy);
+        ctx.closePath();
+
+        if (shadingMode === 'wire') {
+          ctx.strokeStyle = '#ea7600';
+          ctx.lineWidth = 0.9;
+          ctx.stroke();
+        } else {
+          const mult = shadingMode === 'solid' ? 0.85 : (1 + q.shade);
+          const r = Math.min(255, Math.max(0, Math.round(q.rgb.r * mult)));
+          const g = Math.min(255, Math.max(0, Math.round(q.rgb.g * mult)));
+          const b = Math.min(255, Math.max(0, Math.round(q.rgb.b * mult)));
+          ctx.fillStyle = `rgb(${r},${g},${b})`;
+          ctx.fill();
+          ctx.strokeStyle = shadingMode === 'solid' ? 'rgba(255,255,255,0.1)' : `rgba(${r},${g},${b},0.65)`;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      });
+
+      if (visibleParts.cap && shadingMode !== 'wire') {
+        const capLabelPos = project3D(-0.10, 0.65, 0.23, rotY, rotX);
+        if (capLabelPos.z < 0.05) {
+          ctx.save();
+          ctx.fillStyle = '#e5c158';
+          ctx.font = `bold ${Math.max(9, Math.round(capLabelPos.scale * 0.068))}px Georgia, serif`;
+          ctx.textAlign = 'center';
+          ctx.fillText('S·P·S·M', capLabelPos.sx, capLabelPos.sy);
+          ctx.font = `bold ${Math.max(7, Math.round(capLabelPos.scale * 0.045))}px sans-serif`;
+          ctx.fillText('STAR', capLabelPos.sx, capLabelPos.sy + capLabelPos.scale * 0.058);
+          ctx.restore();
+        }
+
+        const sideLabelPos = project3D(0.19, 0.62, 0.05, rotY, rotX);
+        if (sideLabelPos.z < 0.05) {
+          ctx.save();
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#ef4444';
+          ctx.font = `bold ${Math.max(8, Math.round(sideLabelPos.scale * 0.05))}px sans-serif`;
+          ctx.fillText('I ❤', sideLabelPos.sx, sideLabelPos.sy);
+          ctx.fillStyle = '#e5c158';
+          ctx.font = `bold ${Math.max(7, Math.round(sideLabelPos.scale * 0.038))}px Georgia, serif`;
+          ctx.fillText('S·P·S·M', sideLabelPos.sx, sideLabelPos.sy + sideLabelPos.scale * 0.048);
+          ctx.restore();
+        }
+      }
+    }
+    requestAnimationFrame(renderLoop);
+  </script>
+</body>
+</html>

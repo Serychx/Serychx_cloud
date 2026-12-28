@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SERYCHX — Windows 11 & macOS Desktop</title>
+<link rel="icon" type="image/png" href="serychx.png">
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    height: 100vh;
+    width: 100vw;
+    background: #020817 url("bg.png") top center / 100% 100% no-repeat;
+    display: flex;
+    flex-direction: column;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  .desktop-area {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2vh 2vw;
+    position: relative;
+  }
+
+  .desktop-shortcut {
+    position: absolute;
+    top: 3.2vh;
+    left: clamp(380px, 27vw, 540px);
+    width: 78px;
+    padding: 8px 4px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    z-index: 5;
+    transition: background 0.15s, border-color 0.15s, transform 0.12s;
+  }
+
+  .desktop-shortcut:hover, .desktop-shortcut.sim-hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.25);
+  }
+
+  .desktop-shortcut.sim-click {
+    background: rgba(96, 165, 250, 0.25);
+    border-color: rgba(96, 165, 250, 0.5);
+    transform: scale(0.95);
+  }
+
+  .desktop-shortcut img {
+    width: 46px;
+    height: 46px;
+    object-fit: contain;
+    border-radius: 6px;
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6));
+  }
+
+  .desktop-shortcut span {
+    color: #ffffff;
+    font-size: 12px;
+    text-align: center;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+    line-height: 1.2;
+  }
+
+  .app-window {
+    width: min(86vw, 1440px);
+    height: calc(100vh - 88px);
+    border-radius: 10px;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 20;
+    transform-origin: bottom center;
+    animation: windowOpen 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .app-window.active { display: flex; }
+  .app-window.closing { display: flex; animation: windowClose 0.2s cubic-bezier(0.4, 0, 1, 1) forwards; }
+
+  @keyframes windowOpen {
+    from { opacity: 0; transform: scale(0.88) translateY(45px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  @keyframes windowClose {
+    from { opacity: 1; transform: scale(1) translateY(0); }
+    to { opacity: 0; transform: scale(0.88) translateY(45px); }
+  }
+  .win-theme {
+    background: rgba(10, 14, 11, 0.94);
+    border: 1px solid rgba(34, 197, 94, 0.45);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 35px rgba(16, 185, 129, 0.2);
+    backdrop-filter: blur(12px);
+  }
+
+  .win-titlebar { height: 38px; background: #1c1f1d; display: flex; align-items: flex-end; justify-content: space-between; padding-left: 10px; border-bottom: 1px solid #0a0e0b; }
+  .win-tabs { display: flex; align-items: center; height: 32px; gap: 6px; overflow: hidden; }
+  .win-tab { height: 32px; background: #0a0e0b; color: #e5e7eb; padding: 0 14px; border-radius: 8px 8px 0 0; display: flex; align-items: center; gap: 10px; font-size: 12.5px; min-width: 190px; border-top: 1px solid rgba(34, 197, 94, 0.35); white-space: nowrap; }
+  .win-tab-inactive { height: 30px; background: transparent; color: #9ca3af; padding: 0 12px; border-radius: 6px; display: flex; align-items: center; gap: 8px; font-size: 12px; cursor: pointer; transition: background 0.15s; white-space: nowrap; }
+  .win-tab-inactive:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+  .cmd-badge-mini { background: #000; color: #00ff41; border: 1px solid #00ff41; font-family: 'Consolas', monospace; font-size: 10px; font-weight: bold; padding: 1px 4px; border-radius: 2px; }
+  .win-controls { display: flex; height: 38px; flex-shrink: 0; }
+  .win-btn { width: 46px; height: 38px; display: flex; justify-content: center; align-items: center; color: #d1d5db; font-size: 12px; cursor: pointer; transition: background 0.12s; }
+  .win-btn:hover, .win-btn.sim-hover { background: rgba(255, 255, 255, 0.12); }
+  .win-btn.close:hover, .win-btn.close.sim-hover { background: #c42b1c; color: #fff; }
+
+  .mac-theme { background: rgba(22, 24, 29, 0.94); border: 1px solid rgba(255, 255, 255, 0.18); box-shadow: 0 28px 70px rgba(0, 0, 0, 0.88), 0 0 40px rgba(56, 189, 248, 0.16); backdrop-filter: blur(18px); }
+  .mac-titlebar { height: 38px; background: linear-gradient(180deg, #32353d 0%, #262930 100%); border-bottom: 1px solid #14161a; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; position: relative; }
+  .mac-lights { display: flex; gap: 8px; z-index: 2; }
+  .mac-dot { width: 12px; height: 12px; border-radius: 50%; cursor: pointer; transition: transform 0.1s; }
+  .mac-dot.sim-hover { transform: scale(1.2); }
+  .mac-dot.red { background: #ff5f56; border: 1px solid #e0443e; }
+  .mac-dot.yellow { background: #ffbd2e; border: 1px solid #dea123; }
+  .mac-dot.green { background: #27c93f; border: 1px solid #1aab29; }
+  .mac-title { position: absolute; left: 0; right: 0; text-align: center; color: #d1d5db; font-size: 13px; font-weight: 500; pointer-events: none; }
+  .mac-switch-btn { z-index: 2; font-size: 11.5px; color: #93c5fd; background: rgba(255, 255, 255, 0.08); padding: 3px 10px; border-radius: 6px; cursor: pointer; }
+
+  .explorer-theme { width: min(72vw, 1100px); height: min(70vh, 720px); background: rgba(25, 28, 34, 0.96); border: 1px solid rgba(255, 255, 255, 0.15); box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85); backdrop-filter: blur(16px); color: #f1f5f9; }
+  .exp-bar { height: 40px; background: #20242c; border-bottom: 1px solid #111318; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; font-size: 13px; }
+  .exp-path { background: #14171d; border: 1px solid rgba(255, 255, 255, 0.08); padding: 5px 14px; margin: 10px 14px; border-radius: 6px; font-size: 12.5px; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .exp-grid { padding: 14px 20px; display: flex; gap: 24px; flex-wrap: wrap; }
+  .exp-item { width: 84px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; text-align: center; color: #e2e8f0; animation: fadeItem 0.3s ease backwards; }
+  .exp-item img { width: 42px; height: 42px; object-fit: contain; border-radius: 6px; }
+
+  @keyframes fadeItem {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .term-body { flex: 1; padding: 18px 22px; font-family: 'Cascadia Mono', 'SF Mono', 'Consolas', monospace; font-size: clamp(13px, 1.05vw, 16px); line-height: 1.55; overflow-y: auto; white-space: pre-wrap; word-break: break-word; user-select: text; }
+  .win-body { color: #00ff41; text-shadow: 0 0 6px rgba(0, 255, 65, 0.35); }
+  .mac-body { color: #f3f4f6; }
+  .term-body::-webkit-scrollbar { width: 7px; }
+  .win-body::-webkit-scrollbar-thumb { background: rgba(0, 255, 65, 0.25); border-radius: 4px; }
+  .mac-body::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 4px; }
+
+  .win-dim { color: #22c55e; }
+  .win-bright { color: #bbf7d0; font-weight: bold; }
+  .win-warn { color: #a3e635; }
+  .mac-prompt { color: #34d399; font-weight: bold; }
+  .mac-path { color: #60a5fa; font-weight: bold; }
+  .mac-dim { color: #9ca3af; }
+  .mac-accent { color: #38bdf8; }
+
+  .cursor-win { display: inline-block; width: 9px; height: 18px; background: #00ff41; vertical-align: text-bottom; margin-left: 2px; box-shadow: 0 0 10px #00ff41; animation: blink 0.85s steps(1) infinite; }
+  .cursor-mac { display: inline-block; width: 9px; height: 18px; background: #9ca3af; vertical-align: text-bottom; margin-left: 2px; animation: blink 1s steps(1) infinite; }
+
+  @keyframes blink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+
+  .start-menu { position: fixed; bottom: 58px; left: 50%; transform: translate(-50%, 30px) scale(0.96); opacity: 0; pointer-events: none; width: min(520px, 92vw); background: rgba(16, 26, 46, 0.92); backdrop-filter: blur(24px); border: 1px solid rgba(96, 165, 250, 0.35); border-radius: 12px; box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85), 0 0 30px rgba(56, 189, 248, 0.2); padding: 22px; z-index: 95; color: #f1f5f9; transition: opacity 0.22s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+  .start-menu.open { opacity: 1; pointer-events: auto; transform: translate(-50%, 0) scale(1); }
+  .start-header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); margin-bottom: 16px; }
+  .start-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+  .start-item { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 8px; padding: 12px 8px; display: flex; flex-direction: column; align-items: center; gap: 7px; cursor: pointer; text-align: center; font-size: 12px; transition: background 0.15s, transform 0.1s; }
+  .start-item:hover { background: rgba(56, 189, 248, 0.15); border-color: rgba(56, 189, 248, 0.4); transform: translateY(-2px); }
+  .start-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.08); font-size: 12.5px; }
+
+  .easter-overlay { position: fixed; inset: 0; background: rgba(2, 6, 15, 0.88); backdrop-filter: blur(10px); z-index: 9990; display: none; justify-content: center; align-items: center; }
+  .easter-overlay.active { display: flex; }
+  #matrixCanvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.42; pointer-events: none; }
+  .creator-card { position: relative; z-index: 2; width: min(440px, 90vw); background: rgba(10, 18, 34, 0.92); border: 1px solid rgba(56, 189, 248, 0.6); border-radius: 16px; padding: 32px 28px; text-align: center; color: #f8fafc; box-shadow: 0 0 60px rgba(0, 132, 255, 0.45), inset 0 0 30px rgba(56, 189, 248, 0.15); }
+  .creator-avatar { width: 96px; height: 96px; border-radius: 50%; border: 3px solid #38bdf8; box-shadow: 0 0 28px rgba(56, 189, 248, 0.75); margin: 0 auto 16px; object-fit: cover; }
+  .glitch-title { font-size: 28px; font-weight: 800; letter-spacing: 3px; color: #ffffff; text-shadow: 2px 0 #38bdf8, -2px 0 #c084fc; margin-bottom: 6px; }
+  .hack-bar-wrap { width: 100%; height: 6px; background: rgba(255, 255, 255, 0.1); border-radius: 99px; overflow: hidden; margin: 18px 0 8px; }
+  .hack-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #00ff41, #38bdf8, #c084fc); transition: width 1.4s cubic-bezier(0.22, 1, 0.36, 1); }
+  .creator-close-btn { margin-top: 20px; padding: 10px 26px; background: linear-gradient(135deg, #0284c7, #2563eb); border: 1px solid #7dd3fc; border-radius: 8px; color: #fff; font-weight: 600; font-size: 13px; cursor: pointer; }
+  .cube-morph-overlay { position: fixed; inset: 0; z-index: 9992; background: #03060c; opacity: 0; pointer-events: none; clip-path: circle(0px at var(--ox, 50%) var(--oy, 50%)); transition: clip-path 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease; }
+  .cube-morph-overlay.active { opacity: 1; pointer-events: auto; clip-path: circle(150vmax at var(--ox, 50%) var(--oy, 50%)); }
+  .cube-morph-overlay iframe { width: 100%; height: 100%; border: none; display: block; }
+  .cube-back-btn { position: fixed; top: 18px; right: 22px; z-index: 9996; padding: 9px 18px; background: rgba(15, 27, 51, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(56, 189, 248, 0.5); border-radius: 8px; color: #e0f2fe; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+  #secretCornerImg { position: fixed; bottom: 56px; right: 14px; width: 64px; height: 36px; object-fit: cover; opacity: 0.35; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.2); cursor: pointer; z-index: 90; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+  #secretCornerImg:hover { opacity: 0.9; }
+  #secretCornerImg.zoomed { width: min(460px, 88vw); height: auto; bottom: 64px; right: 20px; opacity: 1; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), 0 0 25px rgba(56, 189, 248, 0.4); z-index: 9995; }
+
+  .taskbar { height: 48px; background: rgba(15, 27, 51, 0.9); backdrop-filter: blur(20px); border-top: 1px solid rgba(255, 255, 255, 0.08); display: flex; align-items: center; justify-content: space-between; padding: 0 12px; z-index: 100; flex-shrink: 0; }
+  .tb-left { display: flex; align-items: center; color: #e2e8f0; font-size: 12px; min-width: 180px; }
+  .tb-center { display: flex; align-items: center; gap: 4px; }
+  .tb-icon { width: 40px; height: 40px; border-radius: 5px; display: flex; justify-content: center; align-items: center; position: relative; cursor: pointer; transition: background 0.12s, transform 0.1s; flex-shrink: 0; }
+  .tb-icon:hover, .tb-icon.sim-hover { background: rgba(255, 255, 255, 0.1); }
+  .tb-icon:active, .tb-icon.sim-click { transform: scale(0.88); }
+  .tb-icon.open { background: rgba(255, 255, 255, 0.05); }
+  .tb-icon.focused { background: rgba(255, 255, 255, 0.13); }
+  .tb-icon img { width: 24px; height: 24px; object-fit: contain; border-radius: 4px; }
+  .tb-indicator { position: absolute; bottom: 2px; height: 3px; width: 6px; border-radius: 2px; background: #94a3b8; transition: width 0.2s, background 0.2s; }
+  .tb-icon.focused .tb-indicator { width: 16px; background: #60a5fa; }
+  .tb-search { height: 32px; display: flex; align-items: center; margin: 0 3px; cursor: pointer; }
+  .tb-search img { height: 32px; border-radius: 16px; display: block; }
+  .tray-cmd-icon { width: 24px; height: 20px; background: #090d0a; border: 1.5px solid #22c55e; border-radius: 3px; color: #00ff41; font-family: 'Consolas', monospace; font-size: 10px; font-weight: bold; display: flex; align-items: center; justify-content: center; }
+  .tray-mac-icon { width: 24px; height: 20px; background: linear-gradient(180deg, #374151, #111827); border: 1.5px solid #9ca3af; border-radius: 4px; color: #f9fafb; font-family: 'Consolas', monospace; font-size: 10px; font-weight: bold; display: flex; align-items: center; justify-content: center; }
+  .tb-right { display: flex; align-items: center; gap: 11px; color: #f1f5f9; font-size: 12px; min-width: 180px; justify-content: flex-end; padding-right: 4px; }
+  .tray-extra { display: flex; align-items: center; gap: 9px; opacity: 0.9; }
+  .clock-box { text-align: right; line-height: 1.25; white-space: nowrap; }
+
+  #ghostCursor { position: fixed; left: 50%; top: 50%; width: 24px; height: 24px; z-index: 9999; pointer-events: none; transition: left 0.8s cubic-bezier(0.22, 1, 0.36, 1), top 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.1s; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.7)); }
+  #ghostCursor.clicking { transform: scale(0.8); }
+
+  @media (max-width: 1050px) {
+    .tb-left, .tray-extra { display: none; }
+    .tb-right { min-width: auto; }
+    .app-window, .explorer-theme { width: 94vw; height: calc(100vh - 76px); }
+    .desktop-shortcut { left: 24px; top: 24px; }
+  }
+</style>
+</head>
+<body>
+
+  <div id="ghostCursor">
+    <svg width="24" height="24" viewBox="0 0 24 24">
+      <path d="M5.5 3.2L18.5 15.6H11.3L14.6 21.4L12.1 22.7L8.8 16.8L5.5 20.1V3.2Z" fill="#ffffff" stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"/>
+    </svg>
+  </div>
+
+  <div class="desktop-area" onclick="closeStartMenuIfOpen()">
+    <div class="desktop-shortcut" id="desktopFolder" ondblclick="manualOpenApp('explorer')">
+      <img src="красота.png" alt="Папка">
+      <span>красота</span>
+    </div>
+
+    <div class="app-window win-theme active" id="winWindow">
+      <div class="win-titlebar">
+        <div class="win-tabs">
+          <div class="win-tab">
+            <span class="cmd-badge-mini">C:\_</span>
+            <span>Командная строка — serychx</span>
+          </div>
+          <div class="win-tab-inactive" onclick="manualOpenApp('mac')">
+            <span> macOS zsh</span>
+          </div>
+        </div>
+        <div class="win-controls">
+          <div class="win-btn" id="winMinBtn" onclick="manualCloseAll()">—</div>
+          <div class="win-btn">▢</div>
+          <div class="win-btn close" id="winCloseBtn" onclick="manualCloseAll()">✕</div>
+        </div>
+      </div>
+      <div class="term-body win-body" id="winBody">
+        <div class="win-dim" style="margin-bottom: 12px;">Microsoft Windows [Version 10.0.22631.4602]
+(c) Корпорация Майкрософт (Microsoft Corporation). Все права защищены.</div>
+        <div id="winOutput" style="display:inline;"></div><span class="cursor-win"></span>
+      </div>
+    </div>
+
+    <div class="app-window mac-theme" id="macWindow">
+      <div class="mac-titlebar">
+        <div class="mac-lights">
+          <div class="mac-dot red" id="macCloseBtn" onclick="manualCloseAll()"></div>
+          <div class="mac-dot yellow" id="macMinBtn" onclick="manualCloseAll()"></div>
+          <div class="mac-dot green"></div>
+        </div>
+        <div class="mac-title">serychx — -zsh — 120×36</div>
+        <div class="mac-switch-btn" onclick="manualOpenApp('win')">Открыть Win11 CMD</div>
+      </div>
+      <div class="term-body mac-body" id="macBody">
+        <div class="mac-dim" style="margin-bottom: 12px;">Last login: Thu Dec 17 11:45:00 on ttys001</div>
+        <div id="macOutput" style="display:inline;"></div><span class="cursor-mac"></span>
+      </div>
+    </div>
+
+    <div class="app-window explorer-theme" id="explorerWindow">
+      <div class="exp-bar">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <img src="красота.png" style="width:18px; height:18px; border-radius:4px;" alt="">
+          <span>красота — Проводник</span>
+        </div>
+        <div class="win-controls" style="height:40px;">
+          <div class="win-btn">—</div>
+          <div class="win-btn">▢</div>
+          <div class="win-btn close" id="expCloseBtn" onclick="manualCloseAll()">✕</div>
+        </div>
+      </div>
+      <div class="exp-path">Этот компьютер &gt; Рабочий стол &gt; AI Models &gt; красота</div>
+      <div class="exp-grid">
+        <div class="exp-item"><img src="serychx.png" alt=""><span>serychx.png</span></div>
+        <div class="exp-item"><img src="serychx.gif" alt=""><span>serychx.gif</span></div>
+        <div class="exp-item"><img src="Brave.png" alt=""><span>Brave.png</span></div>
+        <div class="exp-item"><img src="vsCode.png" alt=""><span>vsCode.png</span></div>
+        <div class="exp-item"><img src="pysk.png" alt=""><span>pysk.png</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="start-menu" id="startMenu">
+    <div class="start-header">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <img src="serychx.png" style="width:28px; height:28px; border-radius:50%;" alt="">
+        <div>
+          <div style="font-weight:600; font-size:14px; color:#38bdf8;">SERYCHX SECRET OS</div>
+          <div style="font-size:11px; color:#94a3b8;">Скрытый режим разработчика активирован</div>
+        </div>
+      </div>
+      <span style="font-size:11px; background:rgba(34,197,94,0.2); color:#4ade80; padding:3px 8px; border-radius:99px; border:1px solid rgba(34,197,94,0.4);">ROOT ACCESS</span>
+    </div>
+
+    <div class="start-grid">
+      <div class="start-item" onclick="morphOpenCube(this)">
+        <span style="font-size:22px;">🧊</span>
+        <span>3D Куб SERYCHX</span>
+      </div>
+      <div class="start-item" onclick="triggerOverdrive(); toggleStartMenu();">
+        <span style="font-size:22px;">⚡</span>
+        <span>Турбо-код (x5)</span>
+      </div>
+      <div class="start-item" onclick="manualOpenApp('explorer'); toggleStartMenu();">
+        <span style="font-size:22px;">📂</span>
+        <span>Папка «красота»</span>
+      </div>
+      <div class="start-item" onclick="manualOpenApp('win'); toggleStartMenu();">
+        <span style="font-size:22px;">📟</span>
+        <span>Win11 CMD</span>
+      </div>
+      <div class="start-item" onclick="manualOpenApp('mac'); toggleStartMenu();">
+        <span style="font-size:22px;"></span>
+        <span>macOS Terminal</span>
+      </div>
+      <div class="start-item" onclick="openCreatorEgg(); toggleStartMenu();">
+        <span style="font-size:22px;">👾</span>
+        <span>О создателе</span>
+      </div>
+    </div>
+
+        <div class="start-footer">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <img src="serychx.png" style="width:22px; height:22px; border-radius:50%;" alt="">
+        <span>serychx (Администратор)</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:14px;">
+        <span id="autoCursorBtn" style="color:#38bdf8; cursor:pointer;" onclick="toggleAutoCursor()">Авто-курсор: ВКЛ</span>
+        <span style="color:#94a3b8; cursor:pointer;" onclick="toggleStartMenu()">Закрыть ✕</span>
+      </div>
+    </div>
+  </div>
+
+      <div class="app-window" id="blenderWindow" style="background:#1d1d1d; border:1px solid rgba(234,118,0,0.5); box-shadow:0 28px 70px rgba(0,0,0,0.9);">
+      <div style="height:34px; background:#181818; display:flex; align-items:center; justify-content:space-between; padding-left:12px; border-bottom:1px solid #111;">
+        <span style="font-size:12.5px; color:#ea7600; font-weight:600;">❖ Blender 4.3 — girl_spsm_star.blend</span>
+        <div class="win-controls" style="height:34px;">
+          <div class="win-btn" onclick="manualCloseAll()">—</div>
+          <div class="win-btn">▢</div>
+          <div class="win-btn close" id="blenderCloseBtn" onclick="manualCloseAll()">✕</div>
+        </div>
+      </div>
+      <iframe src="blender.html" style="flex:1; width:100%; border:none;"></iframe>
+    </div>
+
+
+  <div class="easter-overlay" id="easterOverlay">
+    <canvas id="matrixCanvas"></canvas>
+    <div class="creator-card">
+      <img src="serychx.png" class="creator-avatar" alt="SERYCHX">
+      <div class="glitch-title">SERYCHX</div>
+      <div style="color:#7dd3fc; font-size:12px; letter-spacing:1.5px; text-transform:uppercase;">Creator • Music • Developer</div>
+      <div style="color:#cbd5e1; font-size:13.5px; line-height:1.5; margin-top:14px;">
+        Эксперименты с кодом, музыка, 3D-графика и кастомные интерфейсы.
+      </div>
+      <a href="https://tiktok.com" target="_blank" style="display:inline-flex; align-items:center; gap:8px; margin-top:16px; padding:9px 22px; background:rgba(255,255,255,0.08); border:1px solid rgba(56,189,248,0.5); border-radius:99px; color:#ffffff; text-decoration:none; font-size:13.5px; font-weight:600;">
+        <span style="color:#38bdf8;">🎵</span>
+        <span>TikTok: @serychx_music</span>
+      </a>
+      <div class="hack-bar-wrap">
+        <div class="hack-bar-fill" id="hackBarFill"></div>
+      </div>
+      <div id="hackStatusText" style="font-family:Consolas,monospace; font-size:11.5px; color:#4ade80;">SYNCING PROFILE: 0%</div>
+      <button class="creator-close-btn" onclick="closeCreatorEgg()">ВЕРНУТЬСЯ В СИСТЕМУ</button>
+    </div>
+  </div>
+
+  <div class="cube-morph-overlay" id="cubeMorphOverlay">
+    <button class="cube-back-btn" onclick="morphCloseCube()">✕ Вернуться на рабочий стол</button>
+    <iframe src="куб.html"></iframe>
+  </div>
+
+  <img src="secret.png" id="secretCornerImg" alt="" title="Секретная записка" onclick="this.classList.toggle('zoomed')">
+
+  <div class="taskbar">
+    <div class="tb-left">
+      <div class="clock-box" style="text-align: left;">
+        <div style="font-weight: 500;">☁ -8°C</div>
+        <div style="color: #94a3b8; font-size: 11px;">Облачно</div>
+      </div>
+    </div>
+
+    <div class="tb-center">
+      <div class="tb-icon" id="btnStart" onclick="toggleStartMenu()" title="Пуск">
+        <img src="pysk.png" alt="Пуск">
+      </div>
+      <div class="tb-search" title="Поиск">
+        <img src="shear.png" alt="Поиск">
+      </div>
+      <div class="tb-icon" title="Представление задач">
+        <img src="okna.png" alt="Окна">
+      </div>
+      <div class="tb-icon" id="btnExplorer" onclick="manualOpenApp('explorer')" title="Проводник">
+        <img src="проводник.png" alt="Проводник">
+        <div class="tb-indicator" style="display:none;"></div>
+      </div>
+      <div class="tb-icon" title="Microsoft To Do">
+        <img src="To Do.png" alt="To Do">
+      </div>
+      <div class="tb-icon" title="Brave">
+        <img src="Brave.png" alt="Brave">
+      </div>
+      <div class="tb-icon" title="Visual Studio Code">
+        <img src="vsCode.png" alt="VS Code">
+      </div>
+      <div class="tb-icon open" id="btnBlender" onclick="manualOpenApp('blender')" title="Blender 4.3 — 3D Модель">
+        <div style="width:22px; height:22px; border-radius:5px; background:#ea7600; color:#fff; font-weight:900; font-size:13px; display:flex; align-items:center; justify-content:center;">❖</div>
+        <div class="tb-indicator"></div>
+      </div>
+      <div class="tb-icon open focused" id="btnWin" onclick="manualOpenApp('win')" title="Командная строка Windows 11">
+        <div class="tray-cmd-icon">C:\_</div>
+        <div class="tb-indicator"></div>
+      </div>
+      <div class="tb-icon open" id="btnMac" onclick="manualOpenApp('mac')" title="Терминал Apple macOS">
+        <div class="tray-mac-icon">&gt;_</div>
+        <div class="tb-indicator"></div>
+      </div>
+    </div>
+
+    <div class="tb-right">
+      <div class="tray-extra">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="2" width="10" height="6"/><rect x="5" y="8" width="14" height="13" rx="2"/><polyline points="14 16 17 19 22 14" stroke="#4ade80" stroke-width="2.2"/></svg>
+        <svg width="15" height="15" viewBox="0 0 24 24"><rect x="3" y="15" width="3" height="5" fill="#22c55e"/><rect x="8" y="12" width="3" height="8" fill="#22c55e"/><rect x="13" y="8" width="3" height="12" fill="#22c55e"/><rect x="18" y="4" width="3" height="16" fill="#22c55e"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><circle cx="8.5" cy="9.5" r="1" fill="currentColor"/><circle cx="13.5" cy="9.5" r="1" fill="currentColor"/><path d="M8 13.5c1 1.5 5 1.5 6 0"/><circle cx="18" cy="18" r="4.5" fill="#0f1b33" stroke="currentColor"/><path d="M18 16v4M16 18h4" stroke-width="1.8"/></svg>
+      </div>
+      <span id="langSwitch" onclick="this.textContent = this.textContent === 'ENG' ? 'РУС' : 'ENG'" style="cursor:pointer; font-size:12px;">ENG</span>
+      <div class="tray-extra">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+      </div>
+      <div class="clock-box">
+        <div id="clockTime">11:45:00</div>
+        <div id="clockDate">17.12.2026</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    let pauseAutoUntil = 0;
+
+    function hideWithAnimation(el) {
+      if (!el.classList.contains('active')) return;
+      el.classList.add('closing');
+      setTimeout(() => {
+        el.classList.remove('active', 'closing');
+      }, 200);
+    }
+
+        function openApp(target) {
+      const winWin = document.getElementById('winWindow');
+      const macWin = document.getElementById('macWindow');
+      const expWin = document.getElementById('explorerWindow');
+      const blWin = document.getElementById('blenderWindow');
+      const btnWin = document.getElementById('btnWin');
+      const btnMac = document.getElementById('btnMac');
+      const btnExp = document.getElementById('btnExplorer');
+      const btnBl = document.getElementById('btnBlender');
+      const expInd = btnExp.querySelector('.tb-indicator');
+
+      if (target !== 'win') hideWithAnimation(winWin);
+      if (target !== 'mac') hideWithAnimation(macWin);
+      if (target !== 'explorer') hideWithAnimation(expWin);
+      if (target !== 'blender') hideWithAnimation(blWin);
+
+      btnWin.classList.remove('focused');
+      btnMac.classList.remove('focused');
+      btnBl.classList.remove('focused');
+      btnExp.classList.remove('open', 'focused');
+      expInd.style.display = 'none';
+
+      if (target === 'win') {
+        winWin.classList.remove('closing');
+        winWin.classList.add('active');
+        btnWin.classList.add('focused');
+      } else if (target === 'mac') {
+        macWin.classList.remove('closing');
+        macWin.classList.add('active');
+        btnMac.classList.add('focused');
+      } else if (target === 'explorer') {
+        expWin.classList.remove('closing');
+        expWin.classList.add('active');
+        btnExp.classList.add('open', 'focused');
+        expInd.style.display = 'block';
+      } else if (target === 'blender') {
+        blWin.classList.remove('closing');
+        blWin.classList.add('active');
+        btnBl.classList.add('focused');
+      }
+    }
+
+
+    function closeAll() { openApp('none'); }
+    function manualOpenApp(target) { pauseAutoUntil = Date.now() + 10000; openApp(target); }
+    function manualCloseAll() { pauseAutoUntil = Date.now() + 10000; closeAll(); }
+
+    function toggleStartMenu() {
+      pauseAutoUntil = Date.now() + 10000;
+      document.getElementById('startMenu').classList.toggle('open');
+      document.getElementById('btnStart').classList.toggle('focused');
+    }
+
+    function closeStartMenuIfOpen() {
+      const menu = document.getElementById('startMenu');
+      if (menu.classList.contains('open')) {
+        menu.classList.remove('open');
+        document.getElementById('btnStart').classList.remove('focused');
+      }
+    }
+
+    function triggerOverdrive() {
+      const winOut = document.getElementById('winOutput');
+      const span = document.createElement('span');
+      span.className = 'win-bright';
+      span.textContent = '\n[EASTER EGG] >>> SERYCHX OVERDRIVE MODE ACTIVATED! <<<\n\n';
+      winOut.appendChild(span);
+      openApp('win');
+    }
+
+    function morphOpenCube(btnEl) {
+      pauseAutoUntil = Date.now() + 60000;
+      const overlay = document.getElementById('cubeMorphOverlay');
+      if (btnEl) {
+        const rect = btnEl.getBoundingClientRect();
+        overlay.style.setProperty('--ox', (rect.left + rect.width / 2) + 'px');
+        overlay.style.setProperty('--oy', (rect.top + rect.height / 2) + 'px');
+      }
+      toggleStartMenu();
+      overlay.classList.add('active');
+    }
+
+    function morphCloseCube() {
+      document.getElementById('cubeMorphOverlay').classList.remove('active');
+      pauseAutoUntil = Date.now() + 3000;
+    }
+
+    let matrixTimer = null;
+    function openCreatorEgg() {
+      pauseAutoUntil = Date.now() + 30000;
+      const overlay = document.getElementById('easterOverlay');
+      const bar = document.getElementById('hackBarFill');
+      const status = document.getElementById('hackStatusText');
+      overlay.classList.add('active');
+
+      bar.style.width = '0%';
+      status.textContent = 'DECRYPTING CORE: 14%';
+      setTimeout(() => { bar.style.width = '100%'; }, 80);
+      setTimeout(() => { status.textContent = 'ACCESS GRANTED // WELCOME, SERYCHX [100%]'; }, 1350);
+
+      const canvas = document.getElementById('matrixCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const cols = Math.floor(canvas.width / 18);
+      const drops = Array(cols).fill(1);
+      const chars = 'SERYCHX0101アイウエオカキクケコ∑∆Ω';
+
+      clearInterval(matrixTimer);
+      matrixTimer = setInterval(() => {
+        ctx.fillStyle = 'rgba(2, 6, 15, 0.12)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.font = '15px Consolas, monospace';
+        for (let i = 0; i < drops.length; i++) {
+          const text = chars[Math.floor(Math.random() * chars.length)];
+          ctx.fillStyle = Math.random() > 0.3 ? '#38bdf8' : '#00ff41';
+          ctx.fillText(text, i * 18, drops[i] * 18);
+          if (drops[i] * 18 > canvas.height && Math.random() > 0.975) drops[i] = 0;
+          drops[i]++;
+        }
+      }, 45);
+    }
+
+    function closeCreatorEgg() {
+      document.getElementById('easterOverlay').classList.remove('active');
+      clearInterval(matrixTimer);
+      pauseAutoUntil = Date.now() + 3000;
+    }
+    function updateClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mo = String(now.getMonth() + 1).padStart(2, '0');
+      const yyyy = now.getFullYear();
+      document.getElementById('clockTime').textContent = hh + ':' + mm + ':' + ss;
+      document.getElementById('clockDate').textContent = dd + '.' + mo + '.' + yyyy;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    const ghost = document.getElementById('ghostCursor');
+    const scenarios = [
+      { targetId: 'winMinBtn', dbl: false, action: () => closeAll(), wait: 2200 },
+      { targetId: 'desktopFolder', dbl: true, action: () => openApp('explorer'), wait: 3600 },
+      { targetId: 'expCloseBtn', dbl: false, action: () => closeAll(), wait: 2000 },
+      { targetId: 'btnBlender', dbl: false, action: () => openApp('blender'), wait: 9500 },
+      { targetId: 'btnMac', dbl: false, action: () => openApp('mac'), wait: 4800 },
+      { targetId: 'btnWin', dbl: false, action: () => openApp('win'), wait: 5200 }
+    ];
+    let scenIdx = 0;
+
+    
+    const winPool = [
+      [
+        { text: "netstat -ano | findstr ESTABLISHED\n", style: "", speed: 24 },
+        { text: "  TCP    192.168.1.42:51420     185.199.108.153:443    ESTABLISHED     4812\n", style: "win-dim", speed: 8 },
+        { text: "[OK] Активные сокеты проверены. Потерь: 0%\n\n", style: "win-warn", speed: 12 }
+      ],
+      [
+        { text: "serychx-core.exe --compile-shaders --threads=16\n", style: "", speed: 24 },
+        { text: "const KERNEL = new Float32Array([0.25, 0.5, 0.25, -1.0]);\n[GPU] Шейдеры скомпилированы (144 FPS)\n\n", style: "win-bright", speed: 12 }
+      ],
+      [
+        { text: "openssl rand -hex 24 && ping -n 2 1.1.1.1\n", style: "", speed: 24 },
+        { text: "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822c\nОтвет от 1.1.1.1: число байт=32 время=5мс TTL=58\n\n", style: "win-dim", speed: 10 }
+      ],
+      [
+        { text: "systeminfo | findstr /B /C:\"ОС\" /C:\"Процессор\"\n", style: "", speed: 24 },
+        { text: "Название ОС:          Майкрософт Windows 11 Pro\nСтатус ядра:          SERYCHX_KERNEL_ACTIVE [OK]\n\n", style: "win-warn", speed: 12 }
+      ]
+    ];
+
+    const macPool = [
+      [
+        { text: "brew services list && sysctl -n machdep.cpu.brand_string\n", style: "", speed: 24 },
+        { text: "Name          Status  User    File\nserychx-node  started serychx ~/Library/LaunchAgents/serychx.plist\nApple M3 Max Neural Core [ACTIVE]\n\n", style: "mac-dim", speed: 10 }
+      ],
+      [
+        { text: "clang++ -O3 -std=c++20 matrix_engine.cpp -o engine && ./engine\n", style: "", speed: 24 },
+        { text: "template<typename T> inline T fast_hash(T x) { return (x ^ (x >> 16)) * 0x45d9f3b; }\n[METAL] Hardware Raytracing initialized in 1.4ms\n\n", style: "mac-accent", speed: 12 }
+      ],
+      [
+        { text: "networksetup -getinfo Wi-Fi && lsof -i :8080\n", style: "", speed: 24 },
+        { text: "IP address: 192.168.1.77\nSubnet mask: 255.255.255.0\nCOMMAND   PID    USER   FD   TYPE DEVICE SIZE/OFF NODE NAME\nnode    14209 serychx   21u  IPv6 0x91a2      0t0  TCP *:http-alt (LISTEN)\n\n", style: "mac-dim", speed: 10 }
+      ],
+      [
+        { text: "zsh -c 'for i in {1..4}; do openssl rand -base64 18; done'\n", style: "", speed: 24 },
+        { text: "k9P+2xLm8vQ4zR1w\n7nB3cV9mX2pL5qW8\nj4H8gF2dS6aP0oI3\n[DONE] Entropy pool synchronized.\n\n", style: "mac-accent", speed: 10 }
+      ]
+    ];
+
+    function createTerminalRunner(outputId, bodyId, pool, getPromptNodes) {
+      const output = document.getElementById(outputId);
+      const body = document.getElementById(bodyId);
+      let queue = [];
+      let stepIdx = 0;
+      let charIdx = 0;
+      let currentSpan = null;
+      let lastIdx = -1;
+
+      function nextCmd() {
+        let idx;
+        do { idx = Math.floor(Math.random() * pool.length); } while (idx === lastIdx && pool.length > 1);
+        lastIdx = idx;
+        queue = getPromptNodes().concat(pool[idx]);
+        stepIdx = 0;
+        charIdx = 0;
+        currentSpan = null;
+        while (output.childNodes.length > 160) output.removeChild(output.firstChild);
+      }
+
+      function tick() {
+        if (stepIdx >= queue.length) { nextCmd(); setTimeout(tick, 400); return; }
+        const step = queue[stepIdx];
+        if (!currentSpan) {
+          currentSpan = document.createElement("span");
+          if (step.style) currentSpan.className = step.style;
+          output.appendChild(currentSpan);
+        }
+        if (step.instant) {
+          currentSpan.textContent = step.text;
+          stepIdx++;
+          currentSpan = null;
+          body.scrollTop = body.scrollHeight;
+          setTimeout(tick, 250);
+          return;
+        }
+        if (charIdx < step.text.length) {
+          currentSpan.textContent += step.text[charIdx];
+          charIdx++;
+          body.scrollTop = body.scrollHeight;
+          setTimeout(tick, Math.random() * 18 + (step.speed || 15));
+        } else {
+          stepIdx++;
+          charIdx = 0;
+          currentSpan = null;
+          setTimeout(tick, 160);
+        }
+      }
+      nextCmd();
+      tick();
+    }
+
+    createTerminalRunner("winOutput", "winBody", winPool, function() {
+      return [{ text: "C:\\Users\\serychx> ", style: "win-bright", instant: true }];
+    });
+
+    createTerminalRunner("macOutput", "macBody", macPool, function() {
+      return [
+        { text: "serychx@MacBook-Pro ", style: "mac-prompt", instant: true },
+        { text: "~/projects % ", style: "mac-path", instant: true }
+      ];
+    });
+
+       let autoCursorEnabled = true;
+
+    function toggleAutoCursor() {
+      autoCursorEnabled = !autoCursorEnabled;
+      const ghost = document.getElementById('ghostCursor');
+      const btn = document.getElementById('autoCursorBtn');
+
+      if (autoCursorEnabled) {
+        ghost.style.display = 'block';
+        btn.textContent = 'Авто-курсор: ВКЛ';
+        btn.style.color = '#38bdf8';
+      } else {
+        ghost.style.display = 'none';
+        btn.textContent = 'Авто-курсор: ВЫКЛ';
+        btn.style.color = '#94a3b8';
+      }
+    }
+
+    function runGhostPilot() {
+      if (Date.now() < pauseAutoUntil) {
+        setTimeout(runGhostPilot, 1000);
+        return;
+      }
+
+      const step = scenarios[scenIdx];
+      const el = document.getElementById(step.targetId);
+
+      if (el) {
+        const rect = el.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          if (autoCursorEnabled) {
+            ghost.style.left = (rect.left + rect.width * 0.5) + 'px';
+            ghost.style.top = (rect.top + rect.height * 0.5) + 'px';
+          }
+
+          setTimeout(() => el.classList.add('sim-hover'), 650);
+
+          setTimeout(() => {
+            if (autoCursorEnabled) ghost.classList.add('clicking');
+            el.classList.add('sim-click');
+            if (!step.dbl) step.action();
+          }, 900);
+
+          if (step.dbl) {
+            setTimeout(() => {
+              if (autoCursorEnabled) ghost.classList.remove('clicking');
+            }, 1020);
+            setTimeout(() => {
+              if (autoCursorEnabled) ghost.classList.add('clicking');
+              step.action();
+            }, 1140);
+          }
+
+          setTimeout(() => {
+            if (autoCursorEnabled) {
+              ghost.classList.remove('clicking');
+              ghost.style.left = (window.innerWidth * (0.4 + Math.random() * 0.25)) + 'px';
+              ghost.style.top = (window.innerHeight * (0.35 + Math.random() * 0.25)) + 'px';
+            }
+            el.classList.remove('sim-click', 'sim-hover');
+          }, 1320);
+        }
+      }
+
+      scenIdx = (scenIdx + 1) % scenarios.length;
+      setTimeout(runGhostPilot, step.wait);
+    }
+    setTimeout(runGhostPilot, 3500);
+
+
+  </script>
+
+</body>
+</html>

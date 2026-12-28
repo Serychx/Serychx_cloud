@@ -1,0 +1,165 @@
+<head>
+<meta charset="UTF-8">
+<title>3D Куб — SERYCHX</title>
+<link rel="icon" type="image/png" href="serychx.png">
+<style>
+  * {
+    box-sizing: border-box;
+    user-select: none;
+  }
+
+  body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: radial-gradient(circle at center, #0a1930 0%, #03060c 100%);
+    perspective: 1400px;
+    overflow: hidden;
+    cursor: grab;
+  }
+
+  body:active {
+    cursor: grabbing;
+  }
+
+  .glow-bg {
+    position: absolute;
+    width: 75vmin;
+    height: 75vmin;
+    background: radial-gradient(circle, rgba(0, 119, 255, 0.35) 0%, transparent 68%);
+    pointer-events: none;
+  }
+
+  .scene {
+    width: 58vmin;
+    height: 58vmin;
+    transform-style: preserve-3d;
+  }
+
+  .cube {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    will-change: transform;
+    animation: autoRotate 18s infinite linear;
+  }
+
+  .face {
+    position: absolute;
+    width: 58vmin;
+    height: 58vmin;
+    background-color: #071326;
+    border: 2px solid rgba(56, 189, 248, 0.75);
+    border-radius: 24px;
+    box-shadow: 0 0 24px rgba(0, 119, 255, 0.35);
+    overflow: hidden;
+    backface-visibility: visible;
+  }
+
+  .face img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+    will-change: opacity;
+    pointer-events: none;
+  }
+
+  .face img.active {
+    opacity: 1;
+  }
+
+  .front  { transform: rotateY(0deg) translateZ(29vmin); }
+  .back   { transform: rotateY(180deg) translateZ(29vmin); }
+  .right  { transform: rotateY(90deg) translateZ(29vmin); }
+  .left   { transform: rotateY(-90deg) translateZ(29vmin); }
+  .top    { transform: rotateX(90deg) translateZ(29vmin); }
+  .bottom { transform: rotateX(-90deg) translateZ(29vmin); }
+
+  @keyframes autoRotate {
+    0%   { transform: rotateX(-18deg) rotateY(0deg); }
+    50%  { transform: rotateX(18deg) rotateY(180deg); }
+    100% { transform: rotateX(-18deg) rotateY(360deg); }
+  }
+</style>
+</head>
+<body>
+
+  <div class="glow-bg"></div>
+
+  <div class="scene" id="scene">
+    <div class="cube" id="cube">
+      <div class="face front"></div>
+      <div class="face back"></div>
+      <div class="face right"></div>
+      <div class="face left"></div>
+      <div class="face top"></div>
+      <div class="face bottom"></div>
+    </div>
+  </div>
+
+  <script>
+    const mediaList = [
+      "serychx.png",
+      "serychx.gif"
+    ];
+
+    const faces = document.querySelectorAll('.face');
+
+    faces.forEach(face => {
+      mediaList.forEach((src, index) => {
+        const img = document.createElement('img');
+        img.src = src;
+        if (index === 0) img.classList.add('active');
+        face.appendChild(img);
+      });
+    });
+
+    let currentIndex = 0;
+
+    setInterval(() => {
+      const nextIndex = (currentIndex + 1) % mediaList.length;
+      faces.forEach(face => {
+        const imgs = face.querySelectorAll('img');
+        imgs[currentIndex].classList.remove('active');
+        imgs[nextIndex].classList.add('active');
+      });
+      currentIndex = nextIndex;
+    }, 4000);
+
+    const cube = document.getElementById('cube');
+    let isDragging = false;
+    let startX, startY;
+    let rotX = -18, rotY = 0;
+
+    window.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      cube.style.animation = 'none';
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      rotY += dx * 0.5;
+      rotX -= dy * 0.5;
+      cube.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+      startX = e.clientX;
+      startY = e.clientY;
+    });
+
+    window.addEventListener('pointerup', () => {
+      isDragging = false;
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Drone Sandbox 3D</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:Arial,sans-serif;color:#fff;user-select:none}
+#game{position:fixed;inset:0}
+canvas{display:block}
+#menu{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 50% 30%,#1a2a44,#070b12);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
+#menu h1{font-size:clamp(26px,6vw,52px);letter-spacing:4px;font-weight:800;background:linear-gradient(90deg,#4fc3f7,#00e5ff,#7c4dff);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:20px}
+.panel{background:rgba(12,20,32,.85);border:1px solid rgba(80,150,220,.25);border-radius:16px;padding:20px;width:min(560px,94vw);margin-bottom:14px}
+.panel h3{color:#4fc3f7;font-size:12px;letter-spacing:2px;margin-bottom:10px;text-transform:uppercase}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.opt{flex:1;min-width:80px;padding:10px;text-align:center;cursor:pointer;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);font-size:12px;font-weight:600}
+.opt:hover{background:rgba(79,195,247,.15)}
+.opt.active{background:linear-gradient(135deg,#0d6efd,#00b4ff);border-color:#00e5ff;box-shadow:0 0 20px rgba(0,229,255,.4)}
+.check{display:flex;align-items:center;gap:10px;padding:9px;cursor:pointer;border-radius:9px;background:rgba(255,255,255,.03);margin-bottom:8px;font-size:13px}
+.check .box{width:20px;height:20px;border-radius:5px;border:2px solid #4fc3f7;display:flex;align-items:center;justify-content:center;color:#00e5ff}
+.check.on .box{background:#00b4ff;color:#001018}
+#startBtn{width:min(560px,94vw);padding:16px;font-size:18px;font-weight:800;letter-spacing:3px;border:none;border-radius:14px;cursor:pointer;color:#001018;background:linear-gradient(135deg,#00e5ff,#4fc3f7,#7c4dff);box-shadow:0 8px 30px rgba(0,180,255,.5)}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:50;display:none}
+#hud.on{display:block}
+.hud-box{position:absolute;background:rgba(8,14,24,.72);backdrop-filter:blur(8px);border:1px solid rgba(80,150,220,.3);border-radius:12px;padding:10px 14px;font-size:13px;font-weight:600}
+#clock{top:14px;left:14px}
+#clock .t{color:#00e5ff;font-size:16px;font-variant-numeric:tabular-nums}
+#clock .d{color:#8ba3c0;font-size:11px}
+#hint{top:14px;left:50%;transform:translateX(-50%);text-align:center;color:#cfe6ff;font-size:12px;max-width:60vw}
+#statusR{top:14px;right:14px;text-align:right}
+#statusR .lbl{color:#8ba3c0;font-size:11px}
+#statusR .val{color:#00e5ff;font-size:15px}
+#hpbars{bottom:14px;left:14px;width:220px}
+.bar{height:9px;border-radius:5px;background:rgba(255,255,255,.1);margin:5px 0;overflow:hidden}
+.bar>i{display:block;height:100%;width:100%;border-radius:5px;background:linear-gradient(90deg,#00e676,#76ff03)}
+.bar.drone>i{background:linear-gradient(90deg,#ff9100,#ffd54f)}
+#minimap{position:absolute;bottom:14px;right:14px;width:170px;height:170px;border-radius:14px;overflow:hidden;border:1px solid rgba(80,150,220,.4);background:rgba(8,14,24,.8)}
+#dialogue{position:absolute;bottom:120px;left:50%;transform:translateX(-50%);max-width:min(620px,90vw);text-align:center;background:rgba(8,14,24,.9);border:1px solid rgba(0,229,255,.4);border-radius:12px;padding:12px 18px;font-size:14px;display:none;pointer-events:auto}
+#dialogue.on{display:block}
+#dialogue .who{color:#ffd54f;font-weight:800;margin-bottom:4px}
+#dialogue .msg{color:#e0f0ff;margin-bottom:10px}
+#dialogue .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.dbtn{padding:8px 14px;border-radius:8px;border:1px solid rgba(0,229,255,.5);background:rgba(0,180,255,.15);color:#cfe6ff;cursor:pointer;font-size:12px;font-weight:700}
+.dbtn:hover{background:rgba(0,229,255,.35)}
+#touchUI{position:fixed;inset:0;z-index:60;display:none;pointer-events:none}
+#touchUI.on{display:block}
+.stick{position:absolute;width:120px;height:120px;border-radius:50%;border:2px solid rgba(0,229,255,.35);background:rgba(0,229,255,.08);pointer-events:auto;touch-action:none}
+.stick .knob{position:absolute;width:52px;height:52px;border-radius:50%;background:rgba(0,229,255,.55);left:50%;top:50%;transform:translate(-50%,-50%)}
+#stickL{left:26px;bottom:80px}
+#stickR{right:26px;bottom:80px}
+#touchBtns{position:absolute;right:16px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;pointer-events:auto}
+.tbtn{width:74px;height:44px;border-radius:10px;background:rgba(0,180,255,.22);border:1px solid rgba(0,229,255,.5);color:#cfe6ff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:80;background:rgba(8,14,24,.9);border:1px solid rgba(0,229,255,.4);border-radius:12px;padding:14px 24px;font-size:15px;opacity:0;transition:.3s;pointer-events:none}
+#toast.on{opacity:1}
+#err{position:fixed;inset:0;z-index:999;background:#200;color:#f88;display:none;padding:20px;font-family:monospace;font-size:14px;overflow:auto;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="err"></div>
+
+<div id="menu">
+  <h1>DRONE SANDBOX 3D</h1>
+  <div class="panel">
+    <h3>Графика</h3>
+    <div class="row" id="optGfx">
+      <div class="opt" data-v="low">Low</div>
+      <div class="opt active" data-v="medium">Medium</div>
+      <div class="opt" data-v="high">High</div>
+    </div>
+    <h3>Сезон</h3>
+    <div class="row" id="optSeason">
+      <div class="opt active" data-v="summer">Лето</div>
+      <div class="opt" data-v="autumn">Осень</div>
+      <div class="opt" data-v="winter">Зима</div>
+    </div>
+    <div class="check on" id="chkDroneSafe"><div class="box">✓</div><span>Без разрушений дрона</span></div>
+    <div class="check on" id="chkNoDay"><div class="box">✓</div><span>Без смены дня</span></div>
+  </div>
+  <div class="panel">
+    <h3>Стартовая точка</h3>
+    <div class="row" id="optSpawn">
+      <div class="opt active" data-v="home">Дом</div>
+      <div class="opt" data-v="polygon">Полигон</div>
+      <div class="opt" data-v="factory">Завод</div>
+      <div class="opt" data-v="metro">Подземка</div>
+      <div class="opt" data-v="village">Деревня</div>
+      <div class="opt" data-v="gas">Заправка</div>
+    </div>
+  </div>
+  <button id="startBtn">В ИГРУ</button>
+</div>
+
+<div id="hud">
+  <div class="hud-box" id="clock">
+    <div class="t" id="clockTime">12:00:00</div>
+    <div class="d" id="clockDay">День 1 · Лето</div>
+  </div>
+  <div class="hud-box" id="hint"></div>
+  <div class="hud-box" id="statusR">
+    <div class="lbl">Режим</div>
+    <div class="val" id="modeTxt">Пешком</div>
+  </div>
+  <div class="hud-box" id="hpbars">
+    <div style="font-size:11px;color:#8ba3c0">Здоровье</div>
+    <div class="bar"><i id="hpPlayer"></i></div>
+    <div style="font-size:11px;color:#8ba3c0">Дрон</div>
+    <div class="bar drone"><i id="hpDrone"></i></div>
+  </div>
+  <div id="minimap"><canvas id="mmCanvas" width="170" height="170"></canvas></div>
+  <div id="dialogue">
+    <div class="who" id="dlgWho"></div>
+    <div class="msg" id="dlgMsg"></div>
+    <div class="btns" id="dlgBtns"></div>
+  </div>
+</div>
+
+<div id="touchUI">
+  <div class="stick" id="stickL"><div class="knob"></div></div>
+  <div class="stick" id="stickR"><div class="knob"></div></div>
+  <div id="touchBtns">
+    <div class="tbtn" id="tbEnter">Вход</div>
+    <div class="tbtn" id="tbDrone">Дрон</div>
+    <div class="tbtn" id="tbSkip">Скип</div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+'use strict';
+
+// -------- Обработка ошибок на экране --------
+window.addEventListener('error', function(e){
+  var el = document.getElementById('err');
+  el.style.display = 'block';
+  el.textContent += 'ОШИБКА: ' + e.message + '\n' + (e.filename||'') + ':' + e.lineno + '\n\n';
+});
+
+if(typeof THREE === 'undefined'){
+  document.getElementById('err').style.display = 'block';
+  document.getElementById('err').textContent = 'Three.js не загрузился. Проверь интернет (CDN).';
+  return;
+}
+
+// -------- Утилиты --------
+function $(id){ return document.getElementById(id); }
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+function lerp(a,b,t){ return a+(b-a)*t; }
+function rand(a,b){ return a+Math.random()*(b-a); }
+function toast(msg, ms){
+  ms = ms || 1500;
+  var t = $('toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove('on'); }, ms);
+}
+function fmtTime(s){
+  s = ((s%86400)+86400)%86400;
+  var h = Math.floor(s/3600), m = Math.floor((s%3600)/60), sec = Math.floor(s%60);
+  return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
+}
+
+// -------- Конфиг --------
+var CFG = { gfx:'medium', season:'summer', droneSafe:true, noDay:true, spawn:'home' };
+var SEASONS = {
+  summer:{ grass:0x4a7c3f, leaf:0x2e7d32, sky:0x87b8e8, amb:0.55 },
+  autumn:{ grass:0x8a7a2e, leaf:0xc75b1e, sky:0xb59b7a, amb:0.5 },
+  winter:{ grass:0xdfe9f2, leaf:0x9fb8c4, sky:0xc9d8e6, amb:0.7 }
+};
+
+// -------- Глобал --------
+var renderer, scene, camera, sun, hemi, skyMat;
+var player, car, garageDoor;
+var droneGroup = null, droneState = null;
+var people = [], checkpoints = [], mapPoints = {};
+var gameState = 'menu';
+var mode = 'walk';
+var simTime = 12*3600, dayCount = 1;
+var seasonCfg = SEASONS.summer;
+var keys = {};
+var selected = { gfx:'medium', season:'summer', droneSafe:true, noDay:true, spawn:'home' };
+var P = { hp:100, maxHp:100, droneHp:100, maxDroneHp:100, inCar:false, inDrone:false, fightActive:false, fightData:null, talkingTo:null, musicPlaying:false, currentTrack:0, playlist:['Ambient Drive','Night City','Synthwave','Тишина'] };
+var droneKeys = { w:false,a:false,s:false,d:false,q:false,e:false,space:false,shift:false };
+var droneMouse = { dx:0, dy:0, locked:false };
+var DRONE_TYPES = {
+  fpv:{ name:'FPV', thrust:22, drag:0.9, agile:1.4, maxHp:100 },
+  kamikaze:{ name:'Камикадзе', thrust:16, drag:0.7, agile:0.9, maxHp:60 },
+  scout:{ name:'Разведчик', thrust:14, drag:1.1, agile:1.0, maxHp:80 }
+};
+var droneType = 'fpv';
+var navTarget = null;
+var touchDrone = { active:false, x:0, y:0 };
+var fightSlowMo = 1.0;
+var carInterior = { ambient:null, carplayActive:false, carplayTimer:0, inSalonView:false, glassOpen:0 };
+
+// ============================================================
+// СЦЕНА
+// ============================================================
+function initRenderer(){
+  renderer = new THREE.WebGLRenderer({ antialias: CFG.gfx!=='low' });
+  renderer.setPixelRatio(CFG.gfx==='high' ? Math.min(devicePixelRatio,2) : CFG.gfx==='medium' ? Math.min(devicePixelRatio,1.5) : 1);
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.shadowMap.enabled = CFG.gfx !== 'low';
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  $('game').appendChild(renderer.domElement);
+  addEventListener('resize', function(){
+    camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+  });
+}
+
+function initScene(){
+  scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(seasonCfg.sky, 80, 600);
+  camera = new THREE.PerspectiveCamera(62, innerWidth/innerHeight, 0.1, 2000);
+  camera.position.set(8, 6, 12);
+  camera.lookAt(0, 2, 0);
+
+  hemi = new THREE.HemisphereLight(0xbfd8ff, 0x3a4a2a, seasonCfg.amb);
+  scene.add(hemi);
+
+  sun = new THREE.DirectionalLight(0xfff2d0, 1.4);
+  sun.position.set(60, 90, 40);
+  sun.castShadow = CFG.gfx !== 'low';
+  var s = CFG.gfx==='high' ? 2048 : 1024;
+  sun.shadow.mapSize.set(s,s);
+  sun.shadow.camera.near = 1; sun.shadow.camera.far = 400;
+  sun.shadow.camera.left = -140; sun.shadow.camera.right = 140;
+  sun.shadow.camera.top = 140; sun.shadow.camera.bottom = -140;
+  sun.shadow.bias = -0.0005;
+  scene.add(sun); scene.add(sun.target);
+
+  var skyGeo = new THREE.SphereGeometry(900, 32, 20);
+  skyMat = new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false,
+    uniforms: {
+      topColor:{value:new THREE.Color(0x1e6fd6)},
+      midColor:{value:new THREE.Color(0x87b8e8)},
+      bottomColor:{value:new THREE.Color(0xf2d5b0)},
+      sunPos:{value:new THREE.Vector3(60,90,40)},
+      sunColor:{value:new THREE.Color(0xffe9b0)}
+    },
+    vertexShader:'varying vec3 vWP; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vWP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
+    fragmentShader:'varying vec3 vWP; uniform vec3 topColor,midColor,bottomColor,sunPos,sunColor; void main(){ vec3 d=normalize(vWP); float h=d.y; vec3 c=mix(bottomColor,midColor,smoothstep(-0.1,0.35,h)); c=mix(c,topColor,smoothstep(0.25,0.9,h)); float sd=max(dot(d,normalize(sunPos)),0.0); c+=sunColor*pow(sd,220.0)*1.4; c+=sunColor*pow(sd,6.0)*0.28; gl_FragColor=vec4(c,1.0); }'
+  });
+  scene.add(new THREE.Mesh(skyGeo, skyMat));
+}
+
+// ============================================================
+// МИР
+// ============================================================
+function initWorld(){
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(1600,1600),
+    new THREE.MeshStandardMaterial({ color:seasonCfg.grass, roughness:1 }));
+  ground.rotation.x = -Math.PI/2; ground.receiveShadow = true;
+  scene.add(ground);
+
+  var roadMat = new THREE.MeshStandardMaterial({ color:0x2a2a2e, roughness:0.95 });
+  [[0,0,1600,14],[0,0,14,1600]].forEach(function(a){
+    var m = new THREE.Mesh(new THREE.PlaneGeometry(a[2],a[3]), roadMat);
+    m.rotation.x = -Math.PI/2; m.position.set(a[0],0.02,a[1]); m.receiveShadow=true; scene.add(m);
+  });
+
+  buildHouse(-30, -30);
+  buildGarage(-14, -30);
+  buildTrees();
+  buildPeople();
+  buildCar();
+  buildCheckpoints();
+
+  mapPoints = {
+    home: new THREE.Vector3(-30,0,-30),
+    polygon: new THREE.Vector3(120,0,60),
+    factory: new THREE.Vector3(-140,0,90),
+    metro: new THREE.Vector3(20,0,-160),
+    village: new THREE.Vector3(160,0,-140),
+    gas: new THREE.Vector3(-90,0,-80)
+  };
+
+  player = new THREE.Object3D();
+  player.position.set(-26, 1.7, -24);
+  scene.add(player);
+}
+
+function buildHouse(x,z){
+  var g = new THREE.Group(); g.position.set(x,0,z);
+  var wallMat = new THREE.MeshStandardMaterial({ color:0xd8c9a8, roughness:0.85 });
+  var roofMat = new THREE.MeshStandardMaterial({ color:0x8b3a2a, roughness:0.7 });
+  var winMat = new THREE.MeshStandardMaterial({ color:0x2b6fb0, emissive:0x0a2a4a, roughness:0.2, metalness:0.6 });
+  var doorMat = new THREE.MeshStandardMaterial({ color:0x5a3a1a, roughness:0.6 });
+
+  var walls = new THREE.Mesh(new THREE.BoxGeometry(12,5,10), wallMat);
+  walls.position.y = 2.5; walls.castShadow = walls.receiveShadow = true; g.add(walls);
+
+  var roof = new THREE.Mesh(new THREE.ConeGeometry(9,3.4,4), roofMat);
+  roof.position.y = 6.7; roof.rotation.y = Math.PI/4; roof.castShadow = true; g.add(roof);
+
+  var winGeo = new THREE.PlaneGeometry(1.8,1.6);
+  [[-3.2,3,5.01],[3.2,3,5.01],[-3.2,3,-5.01],[3.2,3,-5.01]].forEach(function(a){
+    var w = new THREE.Mesh(winGeo, winMat);
+    w.position.set(a[0],a[1],a[2]); if(a[2]<0) w.rotation.y = Math.PI; g.add(w);
+  });
+
+  var door = new THREE.Mesh(new THREE.BoxGeometry(1.4,3,0.15), doorMat);
+  door.position.set(0,1.5,5.05); door.castShadow = true; g.add(door);
+
+  var pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.35,1.6,8),
+    new THREE.MeshStandardMaterial({ color:0x555555 }));
+  pipe.position.set(3.5,7.4,-2); pipe.castShadow = true; g.add(pipe);
+
+  var porch = new THREE.Mesh(new THREE.BoxGeometry(4,0.3,2),
+    new THREE.MeshStandardMaterial({ color:0x9a8a6a }));
+  porch.position.set(0,0.15,6); porch.receiveShadow = true; g.add(porch);
+
+  scene.add(g);
+}
+
+function buildGarage(x,z){
+  var g = new THREE.Group(); g.position.set(x,0,z);
+  var bodyMat = new THREE.MeshStandardMaterial({ color:0x445566, roughness:0.8, metalness:0.2 });
+  var doorMat = new THREE.MeshStandardMaterial({ color:0x99aabb, roughness:0.4, metalness:0.6 });
+
+  var back = new THREE.Mesh(new THREE.BoxGeometry(12,5,0.3), bodyMat);
+  back.position.set(0,2.5,-4.5); back.castShadow = back.receiveShadow = true; g.add(back);
+  var left = new THREE.Mesh(new THREE.BoxGeometry(0.3,5,9), bodyMat);
+  left.position.set(-6,2.5,0); left.castShadow = true; g.add(left);
+  var right = new THREE.Mesh(new THREE.BoxGeometry(0.3,5,9), bodyMat);
+  right.position.set(6,2.5,0); right.castShadow = true; g.add(right);
+  var roof = new THREE.Mesh(new THREE.BoxGeometry(12.6,0.4,9.6), bodyMat);
+  roof.position.set(0,5,0); roof.castShadow = true; g.add(roof);
+  var floor = new THREE.Mesh(new THREE.BoxGeometry(12,0.2,9),
+    new THREE.MeshStandardMaterial({ color:0x333333 }));
+  floor.position.set(0,0.1,0); floor.receiveShadow = true; g.add(floor);
+
+  garageDoor = new THREE.Mesh(new THREE.BoxGeometry(11.4,4.6,0.2), doorMat);
+  garageDoor.position.set(0,2.3,4.55); garageDoor.castShadow = true; g.add(garageDoor);
+
+  scene.add(g);
+}
+
+function buildTrees(){
+  var trunkMat = new THREE.MeshStandardMaterial({ color:0x5a3f22, roughness:1 });
+  var leafMat = new THREE.MeshStandardMaterial({ color:seasonCfg.leaf, roughness:0.9 });
+  var n = CFG.gfx==='low' ? 40 : CFG.gfx==='medium' ? 80 : 140;
+  for(var i=0;i<n;i++){
+    var x = rand(-200,200), z = rand(-200,200);
+    if(Math.abs(x)<16 || Math.abs(z)<16) continue;
+    if(Math.hypot(x+30,z+30)<18) continue;
+    if(Math.hypot(x+14,z+30)<14) continue;
+    var tree = new THREE.Group();
+    var h = rand(3,5.5);
+    var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.25,0.35,h,6), trunkMat);
+    trunk.position.y = h/2; trunk.castShadow = true; tree.add(trunk);
+    var crown = new THREE.Mesh(new THREE.ConeGeometry(rand(1.4,2.2),rand(2.5,4),7), leafMat);
+    crown.position.y = h+1.2; crown.castShadow = true; tree.add(crown);
+    tree.position.set(x,0,z); scene.add(tree);
+  }
+}
+
+function makePerson(x,z){
+  var g = new THREE.Group();
+  var bodyMat = new THREE.MeshStandardMaterial({ color:new THREE.Color().setHSL(rand(0,1),0.5,0.45), roughness:0.9 });
+  var skinMat = new THREE.MeshStandardMaterial({ color:0xf1c27d, roughness:0.8 });
+  var legsMat = new THREE.MeshStandardMaterial({ color:0x2a2a3a, roughness:0.9 });
+
+  var torso = new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.4,1.1,8), bodyMat);
+  torso.position.y = 1.15; torso.castShadow = true; g.add(torso);
+  var head = new THREE.Mesh(new THREE.SphereGeometry(0.28,10,8), skinMat);
+  head.position.y = 1.95; head.castShadow = true; g.add(head);
+  var legL = new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.15,0.9,6), legsMat);
+  legL.position.set(-0.18,0.45,0); legL.castShadow = true; g.add(legL);
+  var legR = legL.clone(); legR.position.x = 0.18; g.add(legR);
+
+  g.position.set(x,0,z);
+  g.rotation.y = rand(0, Math.PI*2);
+  g.userData = { type:'person', hp:100, age:Math.floor(rand(14,75)), walking:true, speed:rand(0.6,1.4), dir:rand(0,Math.PI*2), state:'idle' };
+  return g;
+}
+
+function buildPeople(){
+  for(var i=0;i<12;i++){
+    var p = makePerson(rand(-100,100), rand(-100,100));
+    people.push(p); scene.add(p);
+  }
+}
+
+function buildCar(){
+  car = new THREE.Group();
+  var bodyMat = new THREE.MeshStandardMaterial({ color:0x0d47a1, roughness:0.35, metalness:0.55 });
+  var glassMat = new THREE.MeshStandardMaterial({ color:0x88bbdd, roughness:0.1, metalness:0.9, transparent:true, opacity:0.6 });
+  var tireMat = new THREE.MeshStandardMaterial({ color:0x111111, roughness:0.95 });
+
+  var body = new THREE.Mesh(new THREE.BoxGeometry(2.0,0.7,4.4), bodyMat);
+  body.position.y = 0.85; body.castShadow = body.receiveShadow = true; car.add(body);
+  var cabin = new THREE.Mesh(new THREE.BoxGeometry(1.75,0.65,2.2), glassMat);
+  cabin.position.set(0,1.5,-0.2); cabin.castShadow = true; car.add(cabin);
+  var roof = new THREE.Mesh(new THREE.BoxGeometry(1.7,0.1,2.0), bodyMat);
+  roof.position.set(0,1.85,-0.2); car.add(roof);
+
+  var headMat = new THREE.MeshStandardMaterial({ color:0xfff7cc, emissive:0xfff2aa, emissiveIntensity:0.9 });
+  var hlL = new THREE.Mesh(new THREE.BoxGeometry(0.35,0.2,0.1), headMat);
+  hlL.position.set(-0.6,0.85,2.22); car.add(hlL);
+  var hlR = hlL.clone(); hlR.position.x = 0.6; car.add(hlR);
+
+  var tailMat = new THREE.MeshStandardMaterial({ color:0xff2222, emissive:0xaa0000, emissiveIntensity:0.6 });
+  var tlL = new THREE.Mesh(new THREE.BoxGeometry(0.35,0.18,0.1), tailMat);
+  tlL.position.set(-0.6,0.9,-2.22); car.add(tlL);
+  var tlR = tlL.clone(); tlR.position.x = 0.6; car.add(tlR);
+
+  var wheelGeo = new THREE.CylinderGeometry(0.42,0.42,0.28,14);
+  var wheels = [];
+  [[-1.0,0.45,1.4],[1.0,0.45,1.4],[-1.0,0.45,-1.4],[1.0,0.45,-1.4]].forEach(function(a){
+    var w = new THREE.Mesh(wheelGeo, tireMat);
+    w.rotation.z = Math.PI/2; w.position.set(a[0],a[1],a[2]); w.castShadow = true;
+    car.add(w); wheels.push(w);
+  });
+
+  car.position.set(-14, 0.2, -30);
+  car.rotation.y = Math.PI/2;
+  car.userData = { type:'car', speed:0, maxSpeed:18, steering:0, occupied:false, wheels:wheels, headlights:true };
+
+  // Атмосферная подсветка салона
+  carInterior.ambient = new THREE.PointLight(0x00b4ff, 0, 6);
+  carInterior.ambient.position.set(0, 1.3, -0.2);
+  car.add(carInterior.ambient);
+
+  scene.add(car);
+}
+
+function buildCheckpoints(){
+  var pts = [
+    new THREE.Vector3(120,0,60),
+    new THREE.Vector3(-140,0,90),
+    new THREE.Vector3(20,0,-160),
+    new THREE.Vector3(160,0,-140)
+  ];
+  pts.forEach(function(p, i){
+    var ring = new THREE.Mesh(new THREE.TorusGeometry(3,0.35,8,32),
+      new THREE.MeshStandardMaterial({ color:0x00e5ff, emissive:0x00b4ff, emissiveIntensity:1.2 }));
+    ring.position.copy(p); ring.position.y = 2;
+    ring.rotation.x = Math.PI/2;
+    ring.userData = { index:i, reached:false };
+    scene.add(ring); checkpoints.push(ring);
+  });
+}
+
+// ============================================================
+// ВРЕМЯ СУТОК
+// ============================================================
+var SKY_KEYS = [
+  { h:0,  top:0x02040c, mid:0x0a1428, bot:0x14203a, sunI:0.04, sunC:0x6a7a9a, hemi:0.18 },
+  { h:5,  top:0x0a1a3a, mid:0x3a3a6a, bot:0x9a5a3a, sunI:0.35, sunC:0xff8a4a, hemi:0.35 },
+  { h:7,  top:0x2a6fc0, mid:0x8ab8e0, bot:0xffc890, sunI:1.10, sunC:0xffd59a, hemi:0.60 },
+  { h:12, top:0x1e6fd6, mid:0x87b8e8, bot:0xf2d5b0, sunI:1.45, sunC:0xfff2d0, hemi:0.70 },
+  { h:17, top:0x2a6fc0, mid:0x8ab8e0, bot:0xffb070, sunI:1.10, sunC:0xffb060, hemi:0.55 },
+  { h:19, top:0x1a2a5a, mid:0x5a3a6a, bot:0xd06a3a, sunI:0.35, sunC:0xff5a2a, hemi:0.35 },
+  { h:21, top:0x05081a, mid:0x0a1428, bot:0x14203a, sunI:0.05, sunC:0x4a5a8a, hemi:0.20 },
+  { h:24, top:0x02040c, mid:0x0a1428, bot:0x14203a, sunI:0.04, sunC:0x6a7a9a, hemi:0.18 }
+];
+
+function updateTimeOfDay(dt){
+  if(!CFG.noDay){
+    simTime += dt * 60;
+    if(simTime >= 86400){ simTime -= 86400; dayCount++; }
+  }
+  var hour = simTime / 3600;
+  var a = SKY_KEYS[0], b = SKY_KEYS[SKY_KEYS.length-1];
+  for(var i=0;i<SKY_KEYS.length-1;i++){
+    if(hour >= SKY_KEYS[i].h && hour <= SKY_KEYS[i+1].h){ a = SKY_KEYS[i]; b = SKY_KEYS[i+1]; break; }
+  }
+  var t = (hour - a.h) / Math.max(0.0001, (b.h - a.h));
+  var top = new THREE.Color(a.top).lerp(new THREE.Color(b.top), t);
+  var mid = new THREE.Color(a.mid).lerp(new THREE.Color(b.mid), t);
+  var bot = new THREE.Color(a.bot).lerp(new THREE.Color(b.bot), t);
+  var sunC = new THREE.Color(a.sunC).lerp(new THREE.Color(b.sunC), t);
+
+  skyMat.uniforms.topColor.value.copy(top);
+  skyMat.uniforms.midColor.value.copy(mid);
+  skyMat.uniforms.bottomColor.value.copy(bot);
+  skyMat.uniforms.sunColor.value.copy(sunC);
+
+  sun.intensity = lerp(a.sunI, b.sunI, t);
+  sun.color.copy(sunC);
+  hemi.intensity = lerp(a.hemi, b.hemi, t);
+
+  var ang = (hour/24) * Math.PI * 2 - Math.PI/2;
+  var dist = 260;
+  sun.position.set(Math.cos(ang)*dist, Math.sin(ang)*dist + 30, Math.sin(ang*0.7)*dist*0.4);
+  skyMat.uniforms.sunPos.value.copy(sun.position);
+  sun.target.position.set(camera.position.x, 0, camera.position.z);
+  sun.target.updateMatrixWorld();
+
+  scene.fog.color.copy(mid);
+
+  $('clockTime').textContent = fmtTime(simTime);
+  var sn = { summer:'Лето', autumn:'Осень', winter:'Зима' }[CFG.season];
+  $('clockDay').textContent = 'День '+dayCount+' · '+sn;
+}
+
+// ============================================================
+// МАШИНА
+// ============================================================
+function updateCar(dt){
+  if(!car) return;
+  if(mode === 'car'){
+    var u = car.userData;
+    var accel = (keys['w']||keys['arrowup']) ? 1 : (keys['s']||keys['arrowdown']) ? -0.6 : 0;
+    var steer = (keys['a']||keys['arrowleft']) ? 1 : (keys['d']||keys['arrowright']) ? -1 : 0;
+
+    u.speed += accel * 14 * dt;
+    u.speed *= (1 - 1.6*dt);
+    u.speed = clamp(u.speed, -u.maxSpeed*0.5, u.maxSpeed);
+    u.steering = lerp(u.steering, steer, 8*dt);
+
+    if(Math.abs(u.speed) > 0.1){
+      car.rotation.y += u.steering * 2.0 * dt * (u.speed >= 0 ? 1 : -1);
+    }
+    var fwd = new THREE.Vector3(0,0,-1).applyQuaternion(car.quaternion);
+    car.position.addScaledVector(fwd, u.speed * dt);
+    u.wheels.forEach(function(w){ w.rotation.x += u.speed * dt * 3; });
+
+    if(!carInterior.inSalonView){
+      var camOff = new THREE.Vector3(0, 3.2, 7.5).applyQuaternion(car.quaternion);
+      camera.position.copy(car.position).add(camOff);
+      camera.lookAt(car.position.clone().add(new THREE.Vector3(0,1.4,0)));
+    } else {
+      var dp = new THREE.Vector3(-0.45, 1.35, 0.35).applyQuaternion(car.quaternion).add(car.position);
+      camera.position.copy(dp);
+      var look = new THREE.Vector3(0, 1.4, -6).applyQuaternion(car.quaternion).add(car.position);
+      camera.lookAt(look);
+    }
+
+    // Столкновение с людьми
+    if(Math.abs(u.speed) > 2){
+      var front = car.position.clone().add(new THREE.Vector3(0,0,-2.2).applyQuaternion(car.quaternion));
+      checkPeopleCollision(front, 1.4, 'car');
+    }
+  }
+
+  if(carInterior.ambient){
+    carInterior.ambient.intensity = lerp(carInterior.ambient.intensity, P.inCar ? 1.2 : 0.0, 3*dt);
+  }
+}
+
+function enterCar(){
+  if(!car) return;
+  if(player.position.distanceTo(car.position) > 4.5){ toast('Подойди к машине', 1200); return; }
+  P.inCar = true; mode = 'car'; car.userData.occupied = true;
+  $('modeTxt').textContent = 'За рулём';
+  $('hint').textContent = 'W/S — газ, A/D — руль, E — выйти, C — салон, F — фары, P — скип, H — дрон';
+  playMusic();
+  toast('Поехали! E — выйти', 1500);
+}
+
+function exitCar(){
+  if(!P.inCar) return;
+  P.inCar = false; mode = 'walk'; car.userData.occupied = false; car.userData.speed = 0;
+  player.position.copy(car.position).add(new THREE.Vector3(3, 1.7, 0));
+  camera.position.copy(player.position);
+  $('modeTxt').textContent = 'Пешком'; $('hint').textContent = '';
+  stopMusic();
+}
+
+function skipDrive(){
+  if(mode !== 'car') return;
+  var best = Infinity, target = mapPoints.polygon;
+  Object.keys(mapPoints).forEach(function(k){
+    var d = car.position.distanceTo(mapPoints[k]);
+    if(d < best){ best = d; target = mapPoints[k]; }
+  });
+  car.position.set(target.x, 0.2, target.z);
+  car.userData.speed = 0;
+  toast('Езда пропущена', 1500);
+}
+
+// ============================================================
+// ПЕШЕХОД
+// ============================================================
+function updateWalk(dt){
+  if(mode !== 'walk') return;
+  var sp = (keys['shift'] ? 7 : 3.5) * dt;
+  var fwd = new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion); fwd.y = 0; fwd.normalize();
+  var right = new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion); right.y = 0; right.normalize();
+  if(keys['w']||keys['arrowup'])   player.position.addScaledVector(fwd, sp);
+  if(keys['s']||keys['arrowdown']) player.position.addScaledVector(fwd, -sp);
+  if(keys['a']||keys['arrowleft']) player.position.addScaledVector(right, -sp);
+  if(keys['d']||keys['arrowright'])player.position.addScaledVector(right, sp);
+  camera.position.copy(player.position);
+}
+
+// ============================================================
+// ДРОН
+// ============================================================
+function buildDroneMesh(){
+  var g = new THREE.Group();
+  var frameMat = new THREE.MeshStandardMaterial({ color:0x222222, roughness:0.5, metalness:0.7 });
+  var propMat = new THREE.MeshStandardMaterial({ color:0x00e5ff, roughness:0.3, metalness:0.4, emissive:0x00b4ff, emissiveIntensity:0.6, transparent:true, opacity:0.85 });
+
+  var body = new THREE.Mesh(new THREE.BoxGeometry(0.35,0.12,0.45), frameMat);
+  body.castShadow = true; g.add(body);
+
+  var arms = [[-1,-1],[1,-1],[-1,1],[1,1]];
+  var props = [];
+  arms.forEach(function(a){
+    var arm = new THREE.Mesh(new THREE.BoxGeometry(0.5,0.05,0.05), frameMat);
+    arm.position.set(a[0]*0.22, 0, a[1]*0.22);
+    arm.rotation.y = Math.atan2(a[1], a[0]);
+    arm.castShadow = true; g.add(arm);
+
+    var motor = new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,0.1,8), frameMat);
+    motor.position.set(a[0]*0.38, 0.05, a[1]*0.38); g.add(motor);
+
+    var prop = new THREE.Mesh(new THREE.BoxGeometry(0.34,0.015,0.05), propMat);
+    prop.position.set(a[0]*0.38, 0.12, a[1]*0.38); prop.castShadow = true;
+    g.add(prop); props.push(prop);
+  });
+
+  var cam = new THREE.Mesh(new THREE.BoxGeometry(0.1,0.08,0.08),
+    new THREE.MeshStandardMaterial({ color:0x111, emissive:0x00e5ff, emissiveIntensity:0.8 }));
+  cam.position.set(0, 0.02, -0.22); g.add(cam);
+
+  g.userData.props = props;
+  return g;
+}
+
+function spawnDrone(){
+  if(droneGroup) scene.remove(droneGroup);
+  droneGroup = buildDroneMesh();
+  droneGroup.position.copy(player.position); droneGroup.position.y = 1.2;
+  scene.add(droneGroup);
+
+  var t = DRONE_TYPES[droneType];
+  droneState = { vel:new THREE.Vector3(), angVel:new THREE.Vector3(), quat:new THREE.Quaternion(), mode:'angle', throttle:0, type:t, hp:t.maxHp };
+  P.droneHp = t.maxHp; P.maxDroneHp = t.maxHp;
+  updateHpBars();
+}
+
+function updateDrone(dt){
+  if(!droneGroup || !droneState) return;
+  var st = droneState, t = st.type;
+
+  var pitchIn = (droneKeys.w?1:0) - (droneKeys.s?1:0);
+  var rollIn  = (droneKeys.d?1:0) - (droneKeys.a?1:0);
+  var yawIn   = (droneKeys.q?1:0) - (droneKeys.e?1:0);
+  var thrIn   = (droneKeys.space?1:0) - (droneKeys.shift?1:0);
+
+  if(droneMouse.locked){
+    rollIn  += droneMouse.dx * 0.0025;
+    pitchIn += droneMouse.dy * 0.0025;
+    droneMouse.dx = 0; droneMouse.dy = 0;
+  }
+  if(touchDrone.active){
+    rollIn += touchDrone.x;
+    pitchIn += -touchDrone.y;
+  }
+
+  if(st.mode === 'angle'){
+    var e = new THREE.Euler().setFromQuaternion(st.quat, 'YXZ');
+    e.x = lerp(e.x, pitchIn * 0.35, 6*dt);
+    e.z = lerp(e.z, -rollIn * 0.5, 6*dt);
+    e.y += yawIn * 2.2 * dt * t.agile;
+    st.quat.setFromEuler(e);
+  } else {
+    st.angVel.x += pitchIn * 9 * t.agile * dt;
+    st.angVel.z += -rollIn * 9 * t.agile * dt;
+    st.angVel.y += yawIn * 6 * t.agile * dt;
+    st.angVel.multiplyScalar(1 - 1.5*dt);
+    var dq = new THREE.Quaternion(st.angVel.x*dt*0.5, st.angVel.y*dt*0.5, st.angVel.z*dt*0.5, 1).normalize();
+    st.quat.multiply(dq);
+  }
+  droneGroup.quaternion.copy(st.quat);
+
+  st.throttle = clamp(st.throttle + thrIn * 2.5 * dt, 0, 1);
+  var thrust = st.throttle * t.thrust;
+  var up = new THREE.Vector3(0,1,0).applyQuaternion(st.quat);
+  var accel = up.multiplyScalar(thrust);
+  accel.y -= 9.8;
+
+  st.vel.addScaledVector(accel, dt);
+  st.vel.multiplyScalar(1 - t.drag * dt * 0.35);
+  droneGroup.position.addScaledVector(st.vel, dt);
+
+  if(droneGroup.position.y < 0.3){
+    var impact = Math.abs(st.vel.y);
+    droneGroup.position.y = 0.3;
+    st.vel.y = -st.vel.y * 0.25;
+    st.vel.x *= 0.6; st.vel.z *= 0.6;
+    if(impact > 6 && !CFG.droneSafe) damageDrone(impact * 2.5);
+  }
+
+  if(droneGroup.userData.props){
+    droneGroup.userData.props.forEach(function(p, i){
+      p.rotation.y += (st.throttle * 40 + 2) * dt * (i%2 ? 1 : -1);
+    });
+  }
+
+  if(P.inDrone){
+    var camOff = new THREE.Vector3(0, 0.15, -0.15).applyQuaternion(st.quat);
+    camera.position.copy(droneGroup.position).add(camOff);
+    var lookDir = new THREE.Vector3(0, 0, -1).applyQuaternion(st.quat);
+    camera.lookAt(camera.position.clone().add(lookDir));
+  }
+
+  if(mode === 'drone' && st.vel.length() > 3){
+    checkPeopleCollision(droneGroup.position, 0.8, 'drone');
+  }
+}
+
+function damageDrone(amount){
+  if(CFG.droneSafe) return;
+  P.droneHp = clamp(P.droneHp - amount, 0, P.maxDroneHp);
+  updateHpBars();
+  if(P.droneHp <= 0){ toast('Дрон разбит!', 1800); exitDrone(); }
+}
+
+function enterDrone(){
+  if(mode === 'car') exitCar();
+  var dist = car ? player.position.distanceTo(car.position) : 0;
+  if(car && dist > 8){ toast('Подойди к машине', 1500); return; }
+  spawnDrone();
+  P.inDrone = true; mode = 'drone';
+  $('modeTxt').textContent = 'Дрон · ' + DRONE_TYPES[droneType].name;
+  $('hint').textContent = 'WASD — наклон, Space — тяга, Shift — вниз, Q/E — рыскание, R — режим, F — выход';
+  toast('Дрон подключён. Space — взлёт', 1800);
+  if(!('ontouchstart' in window) && renderer.domElement.requestPointerLock){
+    renderer.domElement.requestPointerLock();
+  }
+}
+
+function exitDrone(){
+  if(!P.inDrone) return;
+  P.inDrone = false; mode = 'walk';
+  if(droneGroup){ scene.remove(droneGroup); droneGroup = null; }
+  droneState = null;
+  $('modeTxt').textContent = 'Пешком'; $('hint').textContent = '';
+  if(document.exitPointerLock) document.exitPointerLock();
+}
+
+// ============================================================
+// ЛЮДИ
+// ============================================================
+var REPLIES = ['Ты чего делаешь?!','Совсем с ума сошёл?','Ай, больно!','Ты нормальный?!','Осторожнее!','Уважения нет!'];
+
+function updatePeople(dt){
+  if(P.fightActive){ updateFight(dt); return; }
+  people.forEach(function(p){
+    var u = p.userData;
+    if(u.state === 'idle' || u.state === 'walking'){
+      if(u.walking){
+        u.dir += (Math.random()-0.5) * dt * 0.6;
+        p.position.x += Math.cos(u.dir) * u.speed * dt;
+        p.position.z += Math.sin(u.dir) * u.speed * dt;
+        p.rotation.y = -u.dir;
+        if(Math.abs(p.position.x) > 180) u.dir = Math.PI - u.dir;
+        if(Math.abs(p.position.z) > 180) u.dir = -u.dir;
+      }
+    }
+  });
+}
+
+function checkPeopleCollision(attackerPos, attackerRadius, byWhat){
+  for(var i=0;i<people.length;i++){
+    var p = people[i];
+    if(p.userData.state === 'fighting' || p.userData.state === 'down') continue;
+    var d = attackerPos.distanceTo(p.position);
+    if(d < attackerRadius + 0.8){
+      hitPerson(p, byWhat);
+      break;
+    }
+  }
+}
+
+function hitPerson(p, byWhat){
+  var u = p.userData;
+  u.state = 'hit';
+  var dmg = byWhat === 'car' ? 60 : byWhat === 'drone' ? 30 : 15;
+  u.hp = clamp(u.hp - dmg, 0, 100);
+  var reply = REPLIES[Math.floor(Math.random()*REPLIES.length)];
+  showDialogue(p, reply);
+}
+
+function showDialogue(person, msg){
+  if(P.talkingTo) return;
+  P.talkingTo = person;
+  $('dlgWho').textContent = 'Прохожий (' + person.userData.age + ' лет)';
+  $('dlgMsg').textContent = msg;
+  var btns = $('dlgBtns'); btns.innerHTML = '';
+  var b1 = document.createElement('button'); b1.className = 'dbtn'; b1.textContent = 'Извиниться';
+  b1.onclick = function(){ closeDialogue(); toast('Ты извинился', 1200); }; btns.appendChild(b1);
+  var b2 = document.createElement('button'); b2.className = 'dbtn'; b2.textContent = 'Отвезти в больницу';
+  b2.onclick = function(){ closeDialogue(); toast('Отвёз в больницу', 1400); }; btns.appendChild(b2);
+  var b3 = document.createElement('button'); b3.className = 'dbtn'; b3.textContent = 'Драка';
+  b3.onclick = function(){ closeDialogue(); startFight(person); }; btns.appendChild(b3);
+  $('dialogue').classList.add('on');
+}
+
+function closeDialogue(){
+  P.talkingTo = null;
+  $('dialogue').classList.remove('on');
+}
+
+function startFight(person){
+  P.fightActive = true; mode = 'fight'; person.userData.state = 'fighting';
+  P.fightData = { person:person, t:0, duration:4.0, hits:0, skipped:false };
+  $('modeTxt').textContent = 'Драка';
+  toast('Драка! Пробел — скип', 1400);
+}
+
+function updateFight(dt){
+  var f = P.fightData;
+  if(!f) return;
+  f.t += dt;
+  if(f.t >= f.duration || f.skipped){ endFight(); return; }
+  if(Math.floor(f.t / 0.5) > f.hits){
+    f.hits++;
+    var dmgToPlayer = Math.random() < 0.4 ? rand(5,18) : 0;
+    P.hp = clamp(P.hp - dmgToPlayer, 0, P.maxHp);
+    f.person.userData.hp = clamp(f.person.userData.hp - 15, 0, 100);
+    updateHpBars();
+    if(P.hp <= 0) endFight();
+  }
+}
+
+function endFight(){
+  var f = P.fightData;
+  if(!f) return;
+  if(f.person) f.person.userData.state = 'idle';
+  P.fightActive = false; P.fightData = null; mode = 'walk';
+  $('modeTxt').textContent = 'Пешком';
+  if(P.hp <= 0) respawnPlayer();
+  else toast('Драка окончена. HP: ' + Math.round(P.hp), 1500);
+}
+
+function respawnPlayer(){
+  P.hp = P.maxHp; updateHpBars();
+  if(car){
+    player.position.copy(car.position).add(new THREE.Vector3(3, 1.7, 0));
+    camera.position.copy(player.position);
+  }
+  toast('Респавн у машины. HP восстановлено.', 1800);
+}
+
+function updateHpBars(){
+  $('hpPlayer').style.width = (P.hp / P.maxHp * 100) + '%';
+  $('hpDrone').style.width  = (P.droneHp / P.maxDroneHp * 100) + '%';
+}
+
+// ============================================================
+// АУДИО
+// ============================================================
+var audioCtx = null, musicGain = null, musicOsc = null, musicLfo = null;
+function initAudio(){
+  if(audioCtx) return;
+  try {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    musicGain = audioCtx.createGain(); musicGain.gain.value = 0;
+    musicGain.connect(audioCtx.destination);
+  } catch(e){}
+}
+var TRACKS = {
+  'Ambient Drive':{ root:110, type:'sine', notes:[0,4,7,12,7,4,0,-5], tempo:0.45 },
+  'Night City':{ root:82, type:'sawtooth', notes:[0,3,7,10,12,10,7,3], tempo:0.32 },
+  'Synthwave':{ root:130, type:'square', notes:[0,7,12,16,19,16,12,7], tempo:0.28 },
+  'Тишина': null
+};
+function playMusic(){
+  initAudio();
+  if(!audioCtx) return;
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+  stopMusic();
+  var name = P.playlist[P.currentTrack];
+  var tr = TRACKS[name];
+  if(!tr){ P.musicPlaying = false; return; }
+  musicOsc = audioCtx.createOscillator();
+  musicLfo = audioCtx.createOscillator();
+  var lfoGain = audioCtx.createGain(); lfoGain.gain.value = 2;
+  musicLfo.frequency.value = 5;
+  musicLfo.connect(lfoGain); lfoGain.connect(musicOsc.frequency);
+  musicOsc.type = tr.type; musicOsc.frequency.value = tr.root;
+  musicOsc.connect(musicGain);
+  musicGain.gain.setValueAtTime(0, audioCtx.currentTime);
+  musicGain.gain.linearRampToValueAtTime(0.05, audioCtx.currentTime + 0.5);
+  musicOsc.start(); musicLfo.start();
+  var step = 0;
+  clearInterval(playMusic._iv);
+  playMusic._iv = setInterval(function(){
+    if(!musicOsc || !audioCtx) return;
+    var n = tr.notes[step % tr.notes.length];
+    musicOsc.frequency.setTargetAtTime(tr.root * Math.pow(2, n/12), audioCtx.currentTime, 0.08);
+    step++;
+  }, tr.tempo * 1000);
+  P.musicPlaying = true;
+}
+function stopMusic(){
+  clearInterval(playMusic._iv);
+  if(musicOsc){ try{ musicOsc.stop(); musicOsc.disconnect(); }catch(e){} musicOsc = null; }
+  if(musicLfo){ try{ musicLfo.stop(); musicLfo.disconnect(); }catch(e){} musicLfo = null; }
+  P.musicPlaying = false;
+}
+function beep(freq, dur, type, vol){
+  initAudio();
+  if(!audioCtx) return;
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+  var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = type || 'sine'; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol || 0.15, audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (dur || 0.12));
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(); o.stop(audioCtx.currentTime + (dur || 0.12));
+}
+
+// ============================================================
+// МИНИ-КАРТА
+// ============================================================
+var mm = $('mmCanvas').getContext('2d');
+function drawMinimap(){
+  var W = 170, H = 170, cx = W/2, cy = H/2;
+  mm.clearRect(0,0,W,H);
+  mm.fillStyle = 'rgba(8,14,24,.9)'; mm.fillRect(0,0,W,H);
+
+  var scale = 0.35;
+  mm.strokeStyle = '#334455'; mm.lineWidth = 2;
+  mm.beginPath(); mm.moveTo(cx-85,cy); mm.lineTo(cx+85,cy); mm.stroke();
+  mm.beginPath(); mm.moveTo(cx,cy-85); mm.lineTo(cx,cy+85); mm.stroke();
+
+  Object.keys(mapPoints).forEach(function(k){
+    var p = mapPoints[k];
+    var px = cx + p.x*scale, py = cy + p.z*scale;
+    if(px<0||px>W||py<0||py>H) return;
+    mm.fillStyle = k==='home' ? '#00e676' : k==='gas' ? '#ffd54f' : '#4fc3f7';
+    mm.beginPath(); mm.arc(px, py, 3, 0, Math.PI*2); mm.fill();
+  });
+
+  if(car){
+    var px = cx + car.position.x*scale, py = cy + car.position.z*scale;
+    mm.fillStyle = '#ffffff'; mm.beginPath(); mm.arc(px, py, 3.5, 0, Math.PI*2); mm.fill();
+  }
+  var ppx = cx + player.position.x*scale, ppy = cy + player.position.z*scale;
+  mm.fillStyle = '#00e5ff'; mm.beginPath(); mm.arc(ppx, ppy, 3, 0, Math.PI*2); mm.fill();
+
+  if(navTarget){
+    var nx = cx + navTarget.x*scale, ny = cy + navTarget.z*scale;
+    mm.strokeStyle = '#ff5252'; mm.lineWidth = 2;
+    mm.beginPath(); mm.arc(nx, ny, 6, 0, Math.PI*2); mm.stroke();
+  }
+}
+
+// ============================================================
+// ГОНКА
+// ============================================================
+var raceMode = false, raceTime = 0, raceCheckpoint = 0;
+function startRace(){
+  raceMode = true; raceTime = 0; raceCheckpoint = 0;
+  checkpoints.forEach(function(c){ c.userData.reached = false; c.visible = true; });
+  toast('Гонка! Собери чекпоинты', 2000);
+}
+function updateRace(dt){
+  if(!raceMode) return;
+  raceTime += dt;
+  var target = checkpoints[raceCheckpoint];
+  if(!target) return;
+  var pos = mode === 'car' ? car.position : player.position;
+  if(pos.distanceTo(target.position) < 5){
+    target.userData.reached = true; target.visible = false;
+    raceCheckpoint++;
+    beep(880, 0.2, 'sine', 0.2);
+    if(raceCheckpoint >= checkpoints.length){
+      toast('Финиш! Время: ' + raceTime.toFixed(1) + ' с', 3000);
+      raceMode = false;
+    } else {
+      toast('Чекпоинт ' + raceCheckpoint + '/' + checkpoints.length, 1200);
+    }
+  }
+}
+
+// ============================================================
+// ГЛАВНЫЙ ЦИКЛ
+// ============================================================
+var lastT = performance.now();
+function animate(){
+  requestAnimationFrame(animate);
+  if(gameState !== 'play'){ renderer.render(scene, camera); return; }
+  var now = performance.now();
+  var dt = Math.min(0.05, (now - lastT) / 1000);
+  lastT = now;
+
+  updateTimeOfDay(dt);
+  updateWalk(dt);
+  updateCar(dt);
+  updateDrone(dt);
+  updatePeople(dt);
+  updateRace(dt);
+  drawMinimap();
+
+  renderer.render(scene, camera);
+}
+
+// ============================================================
+// СТАРТ
+// ============================================================
+function startGame(){
+  CFG.gfx = selected.gfx;
+  CFG.season = selected.season;
+  CFG.droneSafe = selected.droneSafe;
+  CFG.noDay = selected.noDay;
+  CFG.spawn = selected.spawn;
+  seasonCfg = SEASONS[CFG.season];
+
+  initRenderer();
+  initScene();
+  initWorld();
+
+  if(CFG.spawn !== 'home' && mapPoints[CFG.spawn]){
+    player.position.copy(mapPoints[CFG.spawn]); player.position.y = 1.7;
+    if(car){ car.position.copy(mapPoints[CFG.spawn]); car.position.y = 0.2; }
+  }
+  if(CFG.spawn !== 'home' && mapPoints[CFG.spawn]) navTarget = mapPoints[CFG.spawn];
+
+  $('menu').style.display = 'none';
+  $('hud').classList.add('on');
+  if('ontouchstart' in window) $('touchUI').classList.add('on');
+  gameState = 'play';
+  lastT = performance.now();
+  updateHpBars();
+  toast('Добро пожаловать! E — сесть в машину', 2200);
+  animate();
+}
+
+// ============================================================
+// УПРАВЛЕНИЕ
+// ============================================================
+document.addEventListener('keydown', function(e){
+  var k = e.key.toLowerCase();
+  keys[k] = true;
+  if(mode === 'drone'){
+    if(k === ' '){ droneKeys.space = true; e.preventDefault(); }
+    if(k === 'shift') droneKeys.shift = true;
+    if(k === 'w') droneKeys.w = true;
+    if(k === 's') droneKeys.s = true;
+    if(k === 'a') droneKeys.a = true;
+    if(k === 'd') droneKeys.d = true;
+    if(k === 'q') droneKeys.q = true;
+    if(k === 'e') droneKeys.e = true;
+    if(k === 'r' && !e.repeat && droneState){
+      droneState.mode = droneState.mode === 'angle' ? 'acro' : 'angle';
+      toast('Режим: ' + (droneState.mode === 'angle' ? 'Angle' : 'Acro'), 900);
+    }
+    if(k === 'f' && !e.repeat){ exitDrone(); }
+  }
+  if(k === 'e' && !e.repeat){
+    if(mode === 'walk') enterCar();
+    else if(mode === 'car') exitCar();
+  }
+  if(k === 'f' && !e.repeat && mode === 'car'){
+    if(car) car.userData.headlights = !car.userData.headlights;
+    toast(car && car.userData.headlights ? 'Фары вкл' : 'Фары выкл', 900);
+  }
+  if(k === 'm' && !e.repeat && mode === 'car'){
+    if(P.musicPlaying){ stopMusic(); toast('Музыка выкл', 900); }
+    else { playMusic(); toast(P.playlist[P.currentTrack], 1200); }
+  }
+  if(k === 'h' && !e.repeat && mode === 'car'){ exitCar(); enterDrone(); }
+  if(k === 'p' && !e.repeat && mode === 'car') skipDrive();
+  if(k === 'c' && !e.repeat && mode === 'car'){
+    carInterior.inSalonView = !carInterior.inSalonView;
+    toast(carInterior.inSalonView ? 'Вид из салона' : 'Вид сзади', 900);
+  }
+  if(k === 't' && !e.repeat && mode === 'car') startRace();
+  if(k === ' ' && P.fightActive && P.fightData){ P.fightData.skipped = true; e.preventDefault(); }
+});
+
+document.addEventListener('keyup', function(e){
+  var k = e.key.toLowerCase();
+  keys[k] = false;
+  if(mode === 'drone'){
+    if(k === ' ') droneKeys.space = false;
+    if(k === 'shift') droneKeys.shift = false;
+    if(k === 'w') droneKeys.w = false;
+    if(k === 's') droneKeys.s = false;
+    if(k === 'a') droneKeys.a = false;
+    if(k === 'd') droneKeys.d = false;
+    if(k === 'q') droneKeys.q = false;
+    if(k === 'e') droneKeys.e = false;
+  }
+});
+
+document.addEventListener('mousemove', function(e){
+  if(!droneMouse.locked) return;
+  droneMouse.dx += e.movementX || 0;
+  droneMouse.dy += e.movementY || 0;
+});
+document.addEventListener('pointerlockchange', function(){
+  droneMouse.locked = (document.pointerLockElement === renderer.domElement);
+});
+document.addEventListener('mousedown', function(e){
+  if(gameState === 'play' && mode === 'drone' && !droneMouse.locked && !('ontouchstart' in window)){
+    renderer.domElement.requestPointerLock();
+  }
+});
+
+// Тач-джойстики
+function setupStick(stick, onMove, onEnd){
+  stick.el.addEventListener('touchstart', function(e){
+    e.preventDefault();
+    var t = e.changedTouches[0];
+    stick.id = t.identifier;
+    var r = stick.el.getBoundingClientRect();
+    stick.cx = r.left + r.width/2; stick.cy = r.top + r.height/2;
+    onMove(t.clientX, t.clientY);
+  }, {passive:false});
+  stick.el.addEventListener('touchmove', function(e){
+    e.preventDefault();
+    for(var i=0;i<e.changedTouches.length;i++){
+      var t = e.changedTouches[i];
+      if(t.identifier === stick.id) onMove(t.clientX, t.clientY);
+    }
+  }, {passive:false});
+  function end(e){
+    for(var i=0;i<e.changedTouches.length;i++){
+      var t = e.changedTouches[i];
+      if(t.identifier === stick.id){
+        stick.id = null;
+        stick.knob.style.left = '50%'; stick.knob.style.top = '50%';
+        onEnd();
+      }
+    }
+  }
+  stick.el.addEventListener('touchend', end, {passive:false});
+  stick.el.addEventListener('touchcancel', end, {passive:false});
+}
+function moveKnob(stick, x, y){
+  var dx = x - stick.cx, dy = y - stick.cy, max = 42, d = Math.hypot(dx, dy);
+  var nx = d > max ? dx/d*max : dx, ny = d > max ? dy/d*max : dy;
+  stick.knob.style.left = (50 + nx/max*50) + '%';
+  stick.knob.style.top  = (50 + ny/max*50) + '%';
+  return { x: nx/max, y: ny/max };
+}
+var stickL = { el:$('stickL'), knob:$('stickL').querySelector('.knob'), id:null, cx:0, cy:0 };
+var stickR = { el:$('stickR'), knob:$('stickR').querySelector('.knob'), id:null, cx:0, cy:0 };
+
+setupStick(stickL, function(x,y){
+  var v = moveKnob(stickL, x, y);
+  if(mode === 'drone'){ touchDrone.active = true; touchDrone.x = v.x; touchDrone.y = v.y; }
+  else {
+    keys['w'] = v.y < -0.3; keys['s'] = v.y > 0.3;
+    keys['a'] = v.x < -0.3; keys['d'] = v.x > 0.3;
+  }
+}, function(){
+  touchDrone.active = false; touchDrone.x = 0; touchDrone.y = 0;
+  keys['w']=keys['s']=keys['a']=keys['d']=false;
+});
+setupStick(stickR, function(x,y){
+  var v = moveKnob(stickR, x, y);
+  if(mode === 'drone'){
+    droneKeys.space = v.y < -0.3; droneKeys.shift = v.y > 0.3;
+    droneKeys.q = v.x < -0.3; droneKeys.e = v.x > 0.3;
+  } else if(mode === 'car'){
+    keys['w'] = v.y < -0.3; keys['s'] = v.y > 0.3;
+  }
+}, function(){
+  droneKeys.space = droneKeys.shift = droneKeys.q = droneKeys.e = false;
+});
+
+$('tbEnter').addEventListener('touchstart', function(e){
+  e.preventDefault();
+  if(mode === 'walk') enterCar();
+  else if(mode === 'car') exitCar();
+  else if(mode === 'drone') exitDrone();
+}, {passive:false});
+$('tbDrone').addEventListener('touchstart', function(e){
+  e.preventDefault();
+  if(mode === 'car'){ exitCar(); enterDrone(); }
+  else if(mode === 'walk') enterDrone();
+}, {passive:false});
+$('tbSkip').addEventListener('touchstart', function(e){
+  e.preventDefault();
+  if(P.fightActive && P.fightData) P.fightData.skipped = true;
+  else if(mode === 'car') skipDrive();
+}, {passive:false});
+
+// Меню
+function setupMenuHandler(id, key){
+  var c = $(id);
+  c.querySelectorAll('.opt').forEach(function(el){
+    el.addEventListener('click', function(){
+      c.querySelectorAll('.opt').forEach(function(o){ o.classList.remove('active'); });
+      el.classList.add('active');
+      selected[key] = el.dataset.v;
+    });
+  });
+}
+setupMenuHandler('optGfx', 'gfx');
+setupMenuHandler('optSeason', 'season');
+setupMenuHandler('optSpawn', 'spawn');
+
+$('chkDroneSafe').addEventListener('click', function(){
+  this.classList.toggle('on');
+  selected.droneSafe = this.classList.contains('on');
+});
+$('chkNoDay').addEventListener('click', function(){
+  this.classList.toggle('on');
+  selected.noDay = this.classList.contains('on');
+});
+
+$('startBtn').addEventListener('click', function(){
+  initAudio();
+  if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  startGame();
+});
+
+})();
+</script>
+</body>
+</html>

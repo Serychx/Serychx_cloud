@@ -1,0 +1,11 @@
+(()=>{
+  const toolbar=document.createElement('div');toolbar.className='catalog-toolbar';toolbar.innerHTML='<label><span>Найти кейс или предмет</span><input id="caseSearch" type="search" placeholder="Например, космос или гитара" aria-label="Поиск кейсов"></label><label><span>Порядок</span><select id="caseSort"><option value="price">Сначала доступные</option><option value="expensive">Сначала дорогие</option><option value="name">По названию</option></select></label><span id="caseMatches" class="muted"></span>';$('cases').before(toolbar);
+  $('cases').classList.add('expanded-cases');
+  const empty=document.createElement('p');empty.className='empty';empty.hidden=true;empty.textContent='Таких кейсов нет. Попробуй другое название.';$('cases').after(empty);
+  function filterCases(){const q=$('caseSearch').value.trim().toLowerCase(),order=$('caseSort').value;const buttons=[...$('cases').querySelectorAll('[data-case]')];buttons.sort((a,b)=>{const x=cases[+a.dataset.case],y=cases[+b.dataset.case];return order==='name'?x.name.localeCompare(y.name,'ru'):order==='expensive'?y.price-x.price:x.price-y.price;});let count=0;for(const b of buttons){const c=cases[+b.dataset.case];b.hidden=!(c.name+' '+c.items.map(x=>x[1]).join(' ')).toLowerCase().includes(q);if(!b.hidden)count++;$('cases').append(b);}empty.hidden=count>0;$('caseMatches').textContent=`Показано ${count} из ${cases.length} · ${catalogItems().length} предмета`;}
+  const originalRender=renderCases;renderCases=function(){originalRender();filterCases();};$('caseSearch').oninput=filterCases;$('caseSort').onchange=filterCases;filterCases();
+  // Keep searches outside the result grid so choosing a new source does not lose focus.
+  const targetSearch=document.createElement('input');targetSearch.type='search';targetSearch.className='catalog-search';targetSearch.placeholder='Найти цель улучшения…';targetSearch.setAttribute('aria-label','Поиск цели улучшения');$('upgradeTargets').before(targetSearch);
+  function filterTargets(){const q=targetSearch.value.trim().toLowerCase();for(const card of $('upgradeTargets').querySelectorAll('.loot'))card.hidden=!card.textContent.toLowerCase().includes(q);}
+  targetSearch.oninput=filterTargets;new MutationObserver(filterTargets).observe($('upgradeTargets'),{childList:true});
+})();

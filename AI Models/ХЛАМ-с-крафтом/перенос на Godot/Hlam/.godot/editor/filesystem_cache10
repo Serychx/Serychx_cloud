@@ -1,0 +1,14 @@
+6d3b77f294a95ad2bb592a87da89201d
+::res://::1797923420
+main.tscn::PackedScene::-1::1797923383::0::1::::<><><>0<>0<><>::res://scripts/main.gd
+::res://data/::1797923383
+cases.json::JSON::-1::1797923383::0::1::::<><><>0<>0<><>::
+recipes.json::JSON::-1::1797923383::0::1::::<><><>0<>0<><>::
+::res://fonts/::1797923382
+LICENSE.txt::TextFile::-1::1797923382::0::1::::<><><>0<>0<><>::
+NotoColorEmoji.ttf::FontFile::6040478866840814530::1797923382::1797923421::1::::<><><>0<>0<>6a49b853b29d810c3ea25481d2711c6e<>res://.godot/imported/NotoColorEmoji.ttf-d170c6b8c19be4f44ee3b3c03f299301.fontdata::
+::res://scripts/::1797923383
+box_icon.gd::GDScript::4606742388418844867::1797923382::0::1::::BoxIcon<>Control<><>0<>0<><>::
+game_data.gd::GDScript::5901961960119904434::1797923383::0::1::::<>Node<><>0<>0<><>::
+game_state.gd::GDScript::7175428993965062891::1797923383::0::1::::<>Node<><>0<>0<><>::
+main.gd::GDScript::2805075396327263810::1797923383::0::1::::<>Control<><>0<>0<><>::

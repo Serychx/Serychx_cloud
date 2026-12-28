@@ -1,0 +1,1546 @@
+{
+ "rarities": [
+  "ОБЫЧНЫЙ",
+  "НЕОБЫЧНЫЙ",
+  "РЕДКИЙ",
+  "ЭПИЧЕСКИЙ",
+  "ЛЕГЕНДАРНЫЙ"
+ ],
+ "rarity_colors": [
+  "#9da99a",
+  "#d3fc77",
+  "#7dc6f5",
+  "#c49bfa",
+  "#f3c86b"
+ ],
+ "cases": [
+  {
+   "name": "У дома",
+   "tag": "НАЧНИ С МАЛОГО",
+   "price": 0,
+   "color": "#c3a17b",
+   "light": "#d9bc94",
+   "accent": "#d3fc77",
+   "items": [
+    {
+     "icon": "🧻",
+     "name": "Клочок бумаги",
+     "value": 1,
+     "chance": 35,
+     "rarity": 0
+    },
+    {
+     "icon": "🥫",
+     "name": "Пустая банка",
+     "value": 2,
+     "chance": 25,
+     "rarity": 0
+    },
+    {
+     "icon": "🧦",
+     "name": "Одинокий носок",
+     "value": 4,
+     "chance": 20,
+     "rarity": 0
+    },
+    {
+     "icon": "👟",
+     "name": "Дырявый кед",
+     "value": 7,
+     "chance": 12,
+     "rarity": 1
+    },
+    {
+     "icon": "💰",
+     "name": "Счастливая монетка",
+     "value": 15,
+     "chance": 7,
+     "rarity": 2
+    },
+    {
+     "icon": "🦆",
+     "name": "Резиновый друг",
+     "value": 40,
+     "chance": 1,
+     "rarity": 3
+    }
+   ]
+  },
+  {
+   "name": "Гаражный вайб",
+   "tag": "ЕСТЬ ЧЕМ ПОЖИВИТЬСЯ",
+   "price": 25,
+   "color": "#6f8d69",
+   "light": "#91ad81",
+   "accent": "#b5d6a3",
+   "items": [
+    {
+     "icon": "🔩",
+     "name": "Ржавый болт",
+     "value": 5,
+     "chance": 32,
+     "rarity": 0
+    },
+    {
+     "icon": "🧤",
+     "name": "Рабочая перчатка",
+     "value": 12,
+     "chance": 26,
+     "rarity": 0
+    },
+    {
+     "icon": "🔧",
+     "name": "Ключ без хозяина",
+     "value": 25,
+     "chance": 22,
+     "rarity": 1
+    },
+    {
+     "icon": "📻",
+     "name": "Дедушкин приёмник",
+     "value": 55,
+     "chance": 14,
+     "rarity": 2
+    },
+    {
+     "icon": "🛹",
+     "name": "Скейт из нулевых",
+     "value": 120,
+     "chance": 5,
+     "rarity": 3
+    },
+    {
+     "icon": "💿",
+     "name": "Секретный альбом",
+     "value": 350,
+     "chance": 1,
+     "rarity": 4
+    }
+   ]
+  },
+  {
+   "name": "Забытый чердак",
+   "tag": "ПЫЛЬ ВЕКОВ",
+   "price": 100,
+   "color": "#797198",
+   "light": "#a396be",
+   "accent": "#c0afe5",
+   "items": [
+    {
+     "icon": "🕯️",
+     "name": "Огарок свечи",
+     "value": 20,
+     "chance": 32,
+     "rarity": 0
+    },
+    {
+     "icon": "🧸",
+     "name": "Плюшевый ветеран",
+     "value": 45,
+     "chance": 26,
+     "rarity": 1
+    },
+    {
+     "icon": "🕰️",
+     "name": "Часы с историей",
+     "value": 100,
+     "chance": 22,
+     "rarity": 2
+    },
+    {
+     "icon": "📷",
+     "name": "Плёночная камера",
+     "value": 220,
+     "chance": 14,
+     "rarity": 2
+    },
+    {
+     "icon": "🎮",
+     "name": "Ретро-приставка",
+     "value": 500,
+     "chance": 5,
+     "rarity": 3
+    },
+    {
+     "icon": "💎",
+     "name": "Бабушкин «пластик»",
+     "value": 1500,
+     "chance": 1,
+     "rarity": 4
+    }
+   ]
+  },
+  {
+   "name": "Золотая свалка",
+   "tag": "МУСОР ВЫСШЕЙ ПРОБЫ",
+   "price": 500,
+   "color": "#a9853e",
+   "light": "#d6b566",
+   "accent": "#edcc80",
+   "items": [
+    {
+     "icon": "📦",
+     "name": "Коробка из коробки",
+     "value": 100,
+     "chance": 32,
+     "rarity": 1
+    },
+    {
+     "icon": "🏺",
+     "name": "Ваза без ручки",
+     "value": 225,
+     "chance": 26,
+     "rarity": 2
+    },
+    {
+     "icon": "☎️",
+     "name": "Звонок из прошлого",
+     "value": 500,
+     "chance": 22,
+     "rarity": 2
+    },
+    {
+     "icon": "🏆",
+     "name": "Кубок неизвестного",
+     "value": 1100,
+     "chance": 14,
+     "rarity": 3
+    },
+    {
+     "icon": "👑",
+     "name": "Почти настоящая корона",
+     "value": 2500,
+     "chance": 5,
+     "rarity": 4
+    },
+    {
+     "icon": "🛸",
+     "name": "НЛО с пробегом",
+     "value": 7500,
+     "chance": 1,
+     "rarity": 4
+    }
+   ]
+  },
+  {
+   "name": "Карман куртки",
+   "tag": "МЕЛОЧЬ, А ПРИЯТНО",
+   "price": 10,
+   "color": "#6d8160",
+   "light": "#a7b891",
+   "accent": "#a7b891",
+   "items": [
+    {
+     "icon": "🧻",
+     "name": "Клочок бумаги",
+     "value": 1,
+     "chance": 18,
+     "rarity": 0
+    },
+    {
+     "icon": "🥫",
+     "name": "Пустая банка",
+     "value": 2,
+     "chance": 16,
+     "rarity": 0
+    },
+    {
+     "icon": "🔩",
+     "name": "Ржавый болт",
+     "value": 5,
+     "chance": 14,
+     "rarity": 0
+    },
+    {
+     "icon": "🧾",
+     "name": "Мятый чек",
+     "value": 5,
+     "chance": 20,
+     "rarity": 0
+    },
+    {
+     "icon": "🔘",
+     "name": "Пуговица путешественника",
+     "value": 9,
+     "chance": 16,
+     "rarity": 1
+    },
+    {
+     "icon": "✏️",
+     "name": "Огрызок карандаша",
+     "value": 17,
+     "chance": 10,
+     "rarity": 2
+    },
+    {
+     "icon": "🔑",
+     "name": "Ключ от неизвестности",
+     "value": 29,
+     "chance": 5,
+     "rarity": 3
+    },
+    {
+     "icon": "🎟️",
+     "name": "Билет в первый ряд",
+     "value": 108,
+     "chance": 1,
+     "rarity": 4
+    }
+   ]
+  },
+  {
+   "name": "Школьный шкафчик",
+   "tag": "ПОСЛЕ ПОСЛЕДНЕГО ЗВОНКА",
+   "price": 15,
+   "color": "#84708e",
+   "light": "#b8a0c7",
+   "accent": "#b8a0c7",
+   "items": [
+    {
+     "icon": "🥫",
+     "name": "Пустая банка",
+     "value": 2,
+     "chance": 18,
+     "rarity": 0
+    },
+    {
+     "icon": "🧦",
+     "name": "Одинокий носок",
+     "value": 4,
+     "chance": 16,
+     "rarity": 0
+    },
+    {
+     "icon": "🔘",
+     "name": "Пуговица путешественника",
+     "value": 9,
+     "chance": 14,
+     "rarity": 1
+    },
+    {
+     "icon": "📎",
+     "name": "Скрепка отличника",
+     "value": 7,
+     "chance": 20,
+     "rarity": 0
+    },
+    {
+     "icon": "📏",
+     "name": "Треснувшая линейка",
+     "value": 13,
+     "chance": 16,
+     "rarity": 1
+    },
+    {
+     "icon": "📓",
+     "name": "Тетрадь с секретом",
+     "value": 21,
+     "chance": 10,
+     "rarity": 2
+    },
+    {
+     "icon": "🖊️",
+     "name": "Ручка директора",
+     "value": 45,
+     "chance": 5,
+     "rarity": 3
+    },
+    {
+     "icon": "🎓",
+     "name": "Шапка вечного студента",
+     "value": 148,
+     "chance": 1,
+     "rarity": 4
+    }
+   ]
+  },
+  {
+   "name": "Кухонный ящик",
+   "tag": "СЕКРЕТНЫЙ ИНГРЕДИЕНТ",
+   "price": 40,
+   "color": "#93714e",
+   "light": "#d1af77",
+   "accent": "#d1af77",
+   "items": [
+    {
+     "icon": "👟",
+     "name": "Дырявый кед",
+     "value": 7,
+     "chance": 18,
+     "rarity": 1
+    },
+    {
+     "icon": "🧤",
+     "name": "Рабочая перчатка",
+     "value": 12,
+     "chance": 16,
+     "rarity": 0
+    },
+    {
+     "icon": "📓",
+     "name": "Тетрадь с секретом",
+     "value": 21,
+     "chance": 14,
+     "rarity": 2
+    },
+    {
+     "icon": "🥄",
+     "name": "Погнутая ложка",
+     "value": 15,
+     "chance": 20,
+     "rarity": 0
+    },
+    {
+     "icon": "🍴",
+     "name": "Вилка без зубца",
+     "value": 32,
+     "chance": 16,
+     "rarity": 1
+    },
+    {
+     "icon": "☕",
+     "name": "Кружка с трещиной",
+     "value": 52,
+     "chance": 10,
+     "rarity": 2
+    },
+    {
+     "icon": "🍳",
+     "name": "Сковорода шефа",
+     "value": 116,
+     "chance": 5,
+     "rarity": 3
+    },
+    {
+     "icon": "🫖",
+     "name": "Чайник с характером",
+     "value": 297,
+     "chance": 1,
+     "rarity": 4
+    }
+   ]
+  },
+  {
+   "name": "Пляжная находка",
+   "tag": "ПОД СЛОЕМ ПЕСКА",
+   "price": 60,
+   "color": "#507d8a",
+   "light": "#86b9c4",
+   "accent": "#86b9c4",
+   "items": [
+    {
+     "icon": "🔘",
+     "name": "Пуговица путешественника",
+     "value": 9,
+     "chance": 18,
+     "rarity": 1
+    },
+    {
+     "icon": "✏️",
+     "name": "Огрызок карандаша",
+     "value": 17,
+     "chance": 16,
+     "rarity": 2
+    },
+    {
+     "icon": "🍴",
+     "name": "Вилка без зубца",
+     "value": 32,
+     "chance": 14,
+     "rarity": 1
+    },
+    {
+     "icon": "🐚",
+     "name": "Ракушка с эхом",
+     "value": 23,
+     "chance": 20,
+     "rarity": 0
+    },
+    {
+     "icon": "🩴",
+     "name": "Шлёпанец отпускника",
+     "value": 42,
+     "chance": 16,
+     "rarity": 1
+    },
+    {
+     "icon": "🕶️",
+     "name": "Очки спасателя",
+     "value": 78,
+     "chance": 10,
+     "rarity": 2
+    },
+    {
+     "icon": "🧭",
+     "name": "Компас капитана",
+     "value": 168,
+     "chance": 5,
+     "rarity": 3
+    },
+    {
+     "icon": "🔱",
+     "name": "Трезубец из песка",
+     "value": 596,
+     "chance": 1,
+     "rarity": 4
+    }
+   ]
+  },
+  {
+   "name": "Дачный сарай",
+   "tag": "ЗДЕСЬ ВСЁ ПРИГОДИТСЯ",
+   "price": 150,
+   "color": "#8a645e",
+   "light": "#c89182",
+   "accent": "#c89182",
+   "items": [
+    {
+     "icon": "🐚",
+     "name": "Ракушка с эхом",
+     "value": 23,
+     "chance": 18,
+     "rarity": 0
+    },
+    {
+     "icon": "🧸",
+     "name": "Плюшевый ветеран",
+     "value": 45,
+     "chance": 16,
+     "rarity": 1
+    },
+    {
+     "icon": "🕶️",
+     "name": "Очки спасателя",
+     "value": 78,
+     "chance": 14,
+     "rarity": 2
+    },
+    {
+     "icon": "🪴",
+     "name": "Горшок без дна",
+     "value": 54,
+     "chance": 20,
+     "rarity": 0
+    },
+    {
+     "icon": "🪣",
+     "name": "Ведро с историей",
+     "value": 112,
+     "chance": 16,
+     "rarity": 1
+    },
+    {
+     "icon": "🪓",
+     "name": "Топор садовода",
+     "value": 194,
+     "chance": 10,
+     "rarity": 2
+    },
+    {
+     "icon": "🌻",
+     "name": "Семена гигантского подсолнуха",
+     "value": 447,
+     "chance": 5,
+     "rarity": 3
+    },
+    {
+     "icon": "🚜",
+     "name": "Мини-трактор дедушки",
+     "value": 1604,
+     "chance": 1,
+     "rarity": 4
+    }
+   ]
+  },
+  {
+   "name": "Веломастерская",
+   "tag": "КРУТИ ПЕДАЛИ",
+   "price": 250,
+   "color": "#6d8160",
+   "light": "#a7b891",
+   "accent": "#a7b891",
+   "items": [
+    {
+     "icon": "🦆",
+     "name": "Резиновый друг",
+     "value": 40,
+     "chance": 18,
+     "rarity": 3
+    },
+    {
+     "icon": "🕶️",
+     "name": "Очки спасателя",
+     "value": 78,
+     "chance": 16,
+     "rarity": 2
+    },
+    {
+     "icon": "🎓",
+     "name": "Шапка вечного студента",
+     "value": 148,
+     "chance": 14,
+     "rarity": 4
+    },
+    {
+     "icon": "⚙️",
+     "name": "Шестерёнка на счастье",
+     "value": 89,
+     "chance": 20,
+     "rarity": 0
+    },
+    {
+     "icon": "🔔",
+     "name": "Звонок велосипедиста",
+     "value": 178,
+     "chance": 16,
+     "rarity": 1
+    },
+    {
+     "icon": "🛞",
+     "name": "Колесо без спиц",
+     "value": 312,
+     "chance": 10,
+     "rarity": 2
+    },
+    {
+     "icon": "🚲",
+     "name": "Велосипед курьера",
+     "value": 756,
+     "chance": 5,
+     "rarity": 3
+    },
+    {
+     "icon": "🏍️",
+     "name": "Мопед юности",
+     "value": 2471,
+     "chance": 1,
+     "rarity": 4
+    }
+   ]
+  },
+  {
+   "name": "Забытый офис",
+   "tag": "ПОСЛЕ КОРПОРАТИВА",
+   "price": 350,
+   "color": "#84708e",
+   "light": "#b8a0c7",
+   "accent": "#b8a0c7",
+   "items": [
+    {
+     "icon": "☕",
+     "name": "Кружка с трещиной",
+     "value": 52,
+     "chance": 18,
+     "rarity": 2
+    },
+    {
+     "icon": "🎟️",
+     "name": "Билет в первый ряд",
+     "value": 108,
+     "chance": 16,
+     "rarity": 4
+    },
+    {
+     "icon": "🪓",
+     "name": "Топор садовода",
+     "value": 194,
+     "chance": 14,
+     "rarity": 2
+    },
+    {
+     "icon": "🖱️",
+     "name": "Мышь с двойным кликом",
+     "value": 119,
+     "chance": 20,
+     "rarity": 0
+    },
+    {
+     "icon": "⌨️",
+     "name": "Клавиатура без пробела",
+     "value": 265,
+     "chance": 16,
+     "rarity": 1
+    },
+    {
+     "icon": "💼",
+     "name": "Портфель стажёра",
+     "value": 467,
+     "chance": 10,
+     "rarity": 2
+    },
+    {
+     "icon": "🖨️",
+     "name": "Принтер с сюрпризом",
+     "value": 1044,
+     "chance": 5,
+     "rarity": 3
+    },
+    {
+     "icon": "💻",
+     "name": "Ноутбук начальника",
+     "value": 3218,
+     "chance": 1,
+     "rarity": 4
+    }
+   ]
+  },
+  {
+   "name": "Музыкальная кладовка",
+   "tag": "ПОСЛЕДНИЙ АККОРД",
+   "price": 750,
+   "color": "#93714e",
+   "light": "#d1af77",
+   "accent": "#d1af77",
+   "items": [
+    {
+     "icon": "🪣",
+     "name": "Ведро с историей",
+     "value": 112,
+     "chance": 18,
+     "rarity": 1
+    },
+    {
+     "icon": "🏺",
+     "name": "Ваза без ручки",
+     "value": 225,
+     "chance": 16,
+     "rarity": 2
+    },
+    {
+     "icon": "🌻",
+     "name": "Семена гигантского подсолнуха",
+     "value": 447,
+     "chance": 14,
+     "rarity": 3
+    },
+    {
+     "icon": "🎵",
+     "name": "Потерянная нота",
+     "value": 258,
+     "chance": 20,
+     "rarity": 0
+    },
+    {
+     "icon": "🎤",
+     "name": "Микрофон караоке",
+     "value": 577,
+     "chance": 16,
+     "rarity": 1
+    },
+    {
+     "icon": "🥁",
+     "name": "Барабан соседа",
+     "value": 967,
+     "chance": 10,
+     "rarity": 2
+    },
+    {
+     "icon": "🎸",
+     "name": "Гитара с автографом",
+     "value": 2255,
+     "chance": 5,
+     "rarity": 3
+    },
+    {
+     "icon": "🎷",
+     "name": "Саксофон легенды",
+     "value": 7524,
+     "chance": 1,
+     "rarity": 4
+    }
+   ]
+  },
+  {
+   "name": "Игровой подвал",
+   "tag": "ЕЩЁ ОДНА ЖИЗНЬ",
+   "price": 1200,
+   "color": "#507d8a",
+   "light": "#86b9c4",
+   "accent": "#86b9c4",
+   "items": [
+    {
+     "icon": "🔔",
+     "name": "Звонок велосипедиста",
+     "value": 178,
+     "chance": 18,
+     "rarity": 1
+    },
+    {
+     "icon": "💿",
+     "name": "Секретный альбом",
+     "value": 350,
+     "chance": 16,
+     "rarity": 4
+    },
+    {
+     "icon": "🔱",
+     "name": "Трезубец из песка",
+     "value": 596,
+     "chance": 14,
+     "rarity": 4
+    },
+    {
+     "icon": "🎲",
+     "name": "Кубик хитреца",
+     "value": 419,
+     "chance": 20,
+     "rarity": 0
+    },
+    {
+     "icon": "🃏",
+     "name": "Джокер из колоды",
+     "value": 893,
+     "chance": 16,
+     "rarity": 1
+    },
+    {
+     "icon": "🕹️",
+     "name": "Джойстик чемпиона",
+     "value": 1512,
+     "chance": 10,
+     "rarity": 2
+    },
+    {
+     "icon": "🎯",
+     "name": "Мишень без промаха",
+     "value": 3365,
+     "chance": 5,
+     "rarity": 3
+    },
+    {
+     "icon": "👾",
+     "name": "Аркадный автомат",
+     "value": 12177,
+     "chance": 1,
+     "rarity": 4
+    }
+   ]
+  },
+  {
+   "name": "Ночной вокзал",
+   "tag": "БАГАЖ БЕЗ ХОЗЯИНА",
+   "price": 2000,
+   "color": "#8a645e",
+   "light": "#c89182",
+   "accent": "#c89182",
+   "items": [
+    {
+     "icon": "🫖",
+     "name": "Чайник с характером",
+     "value": 297,
+     "chance": 18,
+     "rarity": 4
+    },
+    {
+     "icon": "🔱",
+     "name": "Трезубец из песка",
+     "value": 596,
+     "chance": 16,
+     "rarity": 4
+    },
+    {
+     "icon": "🏆",
+     "name": "Кубок неизвестного",
+     "value": 1100,
+     "chance": 14,
+     "rarity": 3
+    },
+    {
+     "icon": "🧳",
+     "name": "Чемодан без ручки",
+     "value": 715,
+     "chance": 20,
+     "rarity": 0
+    },
+    {
+     "icon": "🚦",
+     "name": "Карманный светофор",
+     "value": 1513,
+     "chance": 16,
+     "rarity": 1
+    },
+    {
+     "icon": "🚂",
+     "name": "Паровозик машиниста",
+     "value": 2554,
+     "chance": 10,
+     "rarity": 2
+    },
+    {
+     "icon": "🛤️",
+     "name": "Золотой костыль",
+     "value": 5517,
+     "chance": 5,
+     "rarity": 3
+    },
+    {
+     "icon": "🚆",
+     "name": "Экспресс в миниатюре",
+     "value": 20495,
+     "chance": 1,
+     "rarity": 4
+    }
+   ]
+  },
+  {
+   "name": "Портовый контейнер",
+   "tag": "ПРИБЫЛО ИЗДАЛЕКА",
+   "price": 3500,
+   "color": "#6d8160",
+   "light": "#a7b891",
+   "accent": "#a7b891",
+   "items": [
+    {
+     "icon": "🎮",
+     "name": "Ретро-приставка",
+     "value": 500,
+     "chance": 18,
+     "rarity": 3
+    },
+    {
+     "icon": "🖨️",
+     "name": "Принтер с сюрпризом",
+     "value": 1044,
+     "chance": 16,
+     "rarity": 3
+    },
+    {
+     "icon": "🚜",
+     "name": "Мини-трактор дедушки",
+     "value": 1604,
+     "chance": 14,
+     "rarity": 4
+    },
+    {
+     "icon": "🪢",
+     "name": "Морской узел",
+     "value": 1246,
+     "chance": 20,
+     "rarity": 0
+    },
+    {
+     "icon": "⚓",
+     "name": "Якорь шлюпки",
+     "value": 2597,
+     "chance": 16,
+     "rarity": 1
+    },
+    {
+     "icon": "🛟",
+     "name": "Круг спасения",
+     "value": 4510,
+     "chance": 10,
+     "rarity": 2
+    },
+    {
+     "icon": "⛵",
+     "name": "Кораблик в бутылке",
+     "value": 10829,
+     "chance": 5,
+     "rarity": 3
+    },
+    {
+     "icon": "🚢",
+     "name": "Модель океанского лайнера",
+     "value": 29792,
+     "chance": 1,
+     "rarity": 4
+    }
+   ]
+  },
+  {
+   "name": "Киноархив",
+   "tag": "СНЯТО, МОЖНО ЗАБИРАТЬ",
+   "price": 6000,
+   "color": "#84708e",
+   "light": "#b8a0c7",
+   "accent": "#b8a0c7",
+   "items": [
+    {
+     "icon": "🃏",
+     "name": "Джокер из колоды",
+     "value": 893,
+     "chance": 18,
+     "rarity": 1
+    },
+    {
+     "icon": "🚜",
+     "name": "Мини-трактор дедушки",
+     "value": 1604,
+     "chance": 16,
+     "rarity": 4
+    },
+    {
+     "icon": "🎯",
+     "name": "Мишень без промаха",
+     "value": 3365,
+     "chance": 14,
+     "rarity": 3
+    },
+    {
+     "icon": "🎞️",
+     "name": "Обрезок киноплёнки",
+     "value": 2172,
+     "chance": 20,
+     "rarity": 0
+    },
+    {
+     "icon": "🎬",
+     "name": "Хлопушка режиссёра",
+     "value": 4860,
+     "chance": 16,
+     "rarity": 1
+    },
+    {
+     "icon": "📽️",
+     "name": "Проектор немого кино",
+     "value": 7866,
+     "chance": 10,
+     "rarity": 2
+    },
+    {
+     "icon": "🎭",
+     "name": "Маска главного героя",
+     "value": 16991,
+     "chance": 5,
+     "rarity": 3
+    },
+    {
+     "icon": "🏅",
+     "name": "Награда за лучший дубль",
+     "value": 59932,
+     "chance": 1,
+     "rarity": 4
+    }
+   ]
+  },
+  {
+   "name": "Лаборатория",
+   "tag": "НЕ ВСТРЯХИВАТЬ",
+   "price": 10000,
+   "color": "#93714e",
+   "light": "#d1af77",
+   "accent": "#d1af77",
+   "items": [
+    {
+     "icon": "💎",
+     "name": "Бабушкин «пластик»",
+     "value": 1500,
+     "chance": 18,
+     "rarity": 4
+    },
+    {
+     "icon": "💻",
+     "name": "Ноутбук начальника",
+     "value": 3218,
+     "chance": 16,
+     "rarity": 4
+    },
+    {
+     "icon": "🛤️",
+     "name": "Золотой костыль",
+     "value": 5517,
+     "chance": 14,
+     "rarity": 3
+    },
+    {
+     "icon": "🧪",
+     "name": "Пробирка неизвестности",
+     "value": 3465,
+     "chance": 20,
+     "rarity": 0
+    },
+    {
+     "icon": "🔬",
+     "name": "Микроскоп практиканта",
+     "value": 7539,
+     "chance": 16,
+     "rarity": 1
+    },
+    {
+     "icon": "🧲",
+     "name": "Магнит невероятной силы",
+     "value": 13902,
+     "chance": 10,
+     "rarity": 2
+    },
+    {
+     "icon": "⚗️",
+     "name": "Колба алхимика",
+     "value": 28165,
+     "chance": 5,
+     "rarity": 3
+    },
+    {
+     "icon": "🧬",
+     "name": "Спираль новой жизни",
+     "value": 91751,
+     "chance": 1,
+     "rarity": 4
+    }
+   ]
+  },
+  {
+   "name": "Музейный запасник",
+   "tag": "РУКАМИ ТРОГАТЬ МОЖНО",
+   "price": 18000,
+   "color": "#507d8a",
+   "light": "#86b9c4",
+   "accent": "#86b9c4",
+   "items": [
+    {
+     "icon": "⚓",
+     "name": "Якорь шлюпки",
+     "value": 2597,
+     "chance": 18,
+     "rarity": 1
+    },
+    {
+     "icon": "🛤️",
+     "name": "Золотой костыль",
+     "value": 5517,
+     "chance": 16,
+     "rarity": 3
+    },
+    {
+     "icon": "⛵",
+     "name": "Кораблик в бутылке",
+     "value": 10829,
+     "chance": 14,
+     "rarity": 3
+    },
+    {
+     "icon": "🪶",
+     "name": "Перо летописца",
+     "value": 6280,
+     "chance": 20,
+     "rarity": 0
+    },
+    {
+     "icon": "📜",
+     "name": "Свиток без перевода",
+     "value": 14612,
+     "chance": 16,
+     "rarity": 1
+    },
+    {
+     "icon": "🗿",
+     "name": "Бюст неизвестного",
+     "value": 23124,
+     "chance": 10,
+     "rarity": 2
+    },
+    {
+     "icon": "🛡️",
+     "name": "Щит забытого рыцаря",
+     "value": 49948,
+     "chance": 5,
+     "rarity": 3
+    },
+    {
+     "icon": "⚔️",
+     "name": "Меч последнего короля",
+     "value": 182645,
+     "chance": 1,
+     "rarity": 4
+    }
+   ]
+  },
+  {
+   "name": "Зимняя станция",
+   "tag": "ХОЛОДНЫЙ РАСЧЁТ",
+   "price": 30000,
+   "color": "#8a645e",
+   "light": "#c89182",
+   "accent": "#c89182",
+   "items": [
+    {
+     "icon": "🛟",
+     "name": "Круг спасения",
+     "value": 4510,
+     "chance": 18,
+     "rarity": 2
+    },
+    {
+     "icon": "📽️",
+     "name": "Проектор немого кино",
+     "value": 7866,
+     "chance": 16,
+     "rarity": 2
+    },
+    {
+     "icon": "🎭",
+     "name": "Маска главного героя",
+     "value": 16991,
+     "chance": 14,
+     "rarity": 3
+    },
+    {
+     "icon": "🧊",
+     "name": "Вечный кубик льда",
+     "value": 10498,
+     "chance": 20,
+     "rarity": 0
+    },
+    {
+     "icon": "🥽",
+     "name": "Очки полярника",
+     "value": 22158,
+     "chance": 16,
+     "rarity": 1
+    },
+    {
+     "icon": "🎿",
+     "name": "Лыжи первопроходца",
+     "value": 33981,
+     "chance": 10,
+     "rarity": 2
+    },
+    {
+     "icon": "🐧",
+     "name": "Фарфоровый пингвин",
+     "value": 90643,
+     "chance": 5,
+     "rarity": 3
+    },
+    {
+     "icon": "❄️",
+     "name": "Снежинка в янтаре",
+     "value": 323633,
+     "chance": 1,
+     "rarity": 4
+    }
+   ]
+  },
+  {
+   "name": "Робосклад",
+   "tag": "НЕ ТРЕБУЕТ ПОДЗАРЯДКИ",
+   "price": 50000,
+   "color": "#6d8160",
+   "light": "#a7b891",
+   "accent": "#a7b891",
+   "items": [
+    {
+     "icon": "🛸",
+     "name": "НЛО с пробегом",
+     "value": 7500,
+     "chance": 18,
+     "rarity": 4
+    },
+    {
+     "icon": "📜",
+     "name": "Свиток без перевода",
+     "value": 14612,
+     "chance": 16,
+     "rarity": 1
+    },
+    {
+     "icon": "⚗️",
+     "name": "Колба алхимика",
+     "value": 28165,
+     "chance": 14,
+     "rarity": 3
+    },
+    {
+     "icon": "🔋",
+     "name": "Батарейка долгожителя",
+     "value": 16637,
+     "chance": 20,
+     "rarity": 0
+    },
+    {
+     "icon": "📡",
+     "name": "Антенна разведчика",
+     "value": 39453,
+     "chance": 16,
+     "rarity": 1
+    },
+    {
+     "icon": "🦾",
+     "name": "Рука робота",
+     "value": 65311,
+     "chance": 10,
+     "rarity": 2
+    },
+    {
+     "icon": "🤖",
+     "name": "Домашний андроид",
+     "value": 141072,
+     "chance": 5,
+     "rarity": 3
+    },
+    {
+     "icon": "🧠",
+     "name": "Электронный разум",
+     "value": 494259,
+     "chance": 1,
+     "rarity": 4
+    }
+   ]
+  },
+  {
+   "name": "Подводный сейф",
+   "tag": "НА ГЛУБИНЕ ЕСТЬ ЦЕННОСТИ",
+   "price": 80000,
+   "color": "#84708e",
+   "light": "#b8a0c7",
+   "accent": "#b8a0c7",
+   "items": [
+    {
+     "icon": "👾",
+     "name": "Аркадный автомат",
+     "value": 12177,
+     "chance": 18,
+     "rarity": 4
+    },
+    {
+     "icon": "🗿",
+     "name": "Бюст неизвестного",
+     "value": 23124,
+     "chance": 16,
+     "rarity": 2
+    },
+    {
+     "icon": "📡",
+     "name": "Антенна разведчика",
+     "value": 39453,
+     "chance": 14,
+     "rarity": 1
+    },
+    {
+     "icon": "🪸",
+     "name": "Коралловый обломок",
+     "value": 26302,
+     "chance": 20,
+     "rarity": 0
+    },
+    {
+     "icon": "🦪",
+     "name": "Жемчужная раковина",
+     "value": 60631,
+     "chance": 16,
+     "rarity": 1
+    },
+    {
+     "icon": "🔮",
+     "name": "Шар морского оракула",
+     "value": 99896,
+     "chance": 10,
+     "rarity": 2
+    },
+    {
+     "icon": "🧜",
+     "name": "Статуэтка русалки",
+     "value": 260245,
+     "chance": 5,
+     "rarity": 3
+    },
+    {
+     "icon": "🔐",
+     "name": "Сейф затонувшего банка",
+     "value": 761789,
+     "chance": 1,
+     "rarity": 4
+    }
+   ]
+  },
+  {
+   "name": "Орбитальный лом",
+   "tag": "МУСОР НЕВЕСОМОСТИ",
+   "price": 125000,
+   "color": "#93714e",
+   "light": "#d1af77",
+   "accent": "#d1af77",
+   "items": [
+    {
+     "icon": "🚆",
+     "name": "Экспресс в миниатюре",
+     "value": 20495,
+     "chance": 18,
+     "rarity": 4
+    },
+    {
+     "icon": "📡",
+     "name": "Антенна разведчика",
+     "value": 39453,
+     "chance": 16,
+     "rarity": 1
+    },
+    {
+     "icon": "🦾",
+     "name": "Рука робота",
+     "value": 65311,
+     "chance": 14,
+     "rarity": 2
+    },
+    {
+     "icon": "🛰️",
+     "name": "Обломок спутника",
+     "value": 46065,
+     "chance": 20,
+     "rarity": 0
+    },
+    {
+     "icon": "👨‍🚀",
+     "name": "Шлем космонавта",
+     "value": 91255,
+     "chance": 16,
+     "rarity": 1
+    },
+    {
+     "icon": "🌑",
+     "name": "Лунный камешек",
+     "value": 164527,
+     "chance": 10,
+     "rarity": 2
+    },
+    {
+     "icon": "🚀",
+     "name": "Двигатель ракеты",
+     "value": 394513,
+     "chance": 5,
+     "rarity": 3
+    },
+    {
+     "icon": "🌠",
+     "name": "Пойманная звезда",
+     "value": 1232146,
+     "chance": 1,
+     "rarity": 4
+    }
+   ]
+  },
+  {
+   "name": "Драконий тайник",
+   "tag": "ОСТОРОЖНО, ГОРЯЧО",
+   "price": 200000,
+   "color": "#507d8a",
+   "light": "#86b9c4",
+   "accent": "#86b9c4",
+   "items": [
+    {
+     "icon": "🚢",
+     "name": "Модель океанского лайнера",
+     "value": 29792,
+     "chance": 18,
+     "rarity": 4
+    },
+    {
+     "icon": "🏅",
+     "name": "Награда за лучший дубль",
+     "value": 59932,
+     "chance": 16,
+     "rarity": 4
+    },
+    {
+     "icon": "🔮",
+     "name": "Шар морского оракула",
+     "value": 99896,
+     "chance": 14,
+     "rarity": 2
+    },
+    {
+     "icon": "🔥",
+     "name": "Негаснущий уголёк",
+     "value": 73399,
+     "chance": 20,
+     "rarity": 0
+    },
+    {
+     "icon": "🥚",
+     "name": "Яйцо огненной птицы",
+     "value": 153444,
+     "chance": 16,
+     "rarity": 1
+    },
+    {
+     "icon": "🐉",
+     "name": "Чешуя древнего дракона",
+     "value": 258906,
+     "chance": 10,
+     "rarity": 2
+    },
+    {
+     "icon": "💍",
+     "name": "Кольцо хранителя",
+     "value": 630588,
+     "chance": 5,
+     "rarity": 3
+    },
+    {
+     "icon": "🏰",
+     "name": "Замок в снежном шаре",
+     "value": 2130370,
+     "chance": 1,
+     "rarity": 4
+    }
+   ]
+  },
+  {
+   "name": "Разлом реальности",
+   "tag": "ЗДЕСЬ НИЧЕГО НЕ ВЫБРАСЫВАЮТ",
+   "price": 350000,
+   "color": "#8a645e",
+   "light": "#c89182",
+   "accent": "#c89182",
+   "items": [
+    {
+     "icon": "🛡️",
+     "name": "Щит забытого рыцаря",
+     "value": 49948,
+     "chance": 18,
+     "rarity": 3
+    },
+    {
+     "icon": "🔮",
+     "name": "Шар морского оракула",
+     "value": 99896,
+     "chance": 16,
+     "rarity": 2
+    },
+    {
+     "icon": "⚔️",
+     "name": "Меч последнего короля",
+     "value": 182645,
+     "chance": 14,
+     "rarity": 4
+    },
+    {
+     "icon": "⏳",
+     "name": "Песок потерянного времени",
+     "value": 118670,
+     "chance": 20,
+     "rarity": 0
+    },
+    {
+     "icon": "🪞",
+     "name": "Зеркало другого мира",
+     "value": 237813,
+     "chance": 16,
+     "rarity": 1
+    },
+    {
+     "icon": "🌀",
+     "name": "Карманный портал",
+     "value": 451827,
+     "chance": 10,
+     "rarity": 2
+    },
+    {
+     "icon": "🌌",
+     "name": "Галактика в банке",
+     "value": 1067599,
+     "chance": 5,
+     "rarity": 3
+    },
+    {
+     "icon": "♾️",
+     "name": "Осколок бесконечности",
+     "value": 3546872,
+     "chance": 1,
+     "rarity": 4
+    }
+   ]
+  }
+ ]
+}

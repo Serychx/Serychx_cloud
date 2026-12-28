@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#101211">
+    <title>ХЛАМ®</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<script>
+const canvas = document.createElement('canvas');
+canvas.width = 64;
+canvas.height = 64;
+const ctx = canvas.getContext('2d');
+ctx.strokeStyle = '#a3e635';
+ctx.lineWidth = 6;
+ctx.lineCap = 'round';
+ctx.beginPath();
+ctx.moveTo(32, 6); ctx.lineTo(32, 58);
+ctx.moveTo(6, 32); ctx.lineTo(58, 32);
+ctx.moveTo(14, 14); ctx.lineTo(50, 50);
+ctx.moveTo(50, 14); ctx.lineTo(14, 50);
+ctx.stroke();
+const link = document.createElement('link');
+link.rel = 'icon';
+link.type = 'image/png';
+link.href = canvas.toDataURL('image/png');
+document.head.appendChild(link);
+</script>
+
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => {
+        const header = document.querySelector('header');
+        if (!header || header.querySelector('.magic-nav-slider')) return;
+
+        const slider = document.createElement('div');
+        slider.className = 'magic-nav-slider';
+        header.appendChild(slider);
+
+        const move = (el) => {
+            if (!el) return;
+            const h = header.getBoundingClientRect();
+            const r = el.getBoundingClientRect();
+            if (r.width === 0) return;
+            slider.style.width = r.width + 'px';
+            slider.style.transform = `translateX(${r.left - h.left}px)`;
+        };
+
+        const reset = () => {
+            const modal = document.querySelector('.account-modal');
+            const avatar = header.querySelector('.avatar');
+            if (modal && !modal.hidden && avatar) {
+                move(avatar);
+                return;
+            }
+            const active = header.querySelector('.nav.active');
+            if (active) move(active);
+        };
+
+        header.addEventListener('mouseover', (e) => {
+            const target = e.target.closest('.nav, .avatar');
+            if (target) move(target);
+        });
+
+        header.addEventListener('mouseleave', reset);
+
+        header.addEventListener('click', (e) => {
+            const target = e.target.closest('.nav, .avatar');
+            if (target) {
+                target.blur();
+                setTimeout(reset, 50);
+            }
+        });
+
+        window.addEventListener('resize', reset);
+        reset();
+    }, 200);
+});
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    if (!document.querySelector('.scroll-top-btn')) {
+        const topBtn = document.createElement('button');
+        topBtn.className = 'scroll-top-btn';
+        topBtn.type = 'button';
+        topBtn.textContent = '↑';
+        topBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            document.documentElement.scrollTo({ top: 0, behavior: 'smooth' });
+            document.body.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        document.body.appendChild(topBtn);
+    }
+
+    const header = document.querySelector('header');
+    if (header) {
+        const fixSlider = () => {
+            const slider = header.querySelector('.magic-nav-slider');
+            if (!slider) return;
+            const modal = document.querySelector('.account-modal');
+            const avatar = header.querySelector('.avatar');
+            const active = (modal && !modal.hidden && avatar && avatar.offsetWidth > 0) ? avatar : header.querySelector('.nav.active');
+            if (!active) return;
+            const h = header.getBoundingClientRect();
+            const r = active.getBoundingClientRect();
+            if (r.width === 0) return;
+            slider.style.width = r.width + 'px';
+            slider.style.transform = `translateX(${r.left - h.left}px)`;
+            slider.style.top = (r.bottom - h.top - 3) + 'px';
+        };
+
+        header.addEventListener('mouseover', (e) => {
+            const target = e.target.closest('.nav, .avatar');
+            const slider = header.querySelector('.magic-nav-slider');
+            if (target && slider) {
+                const h = header.getBoundingClientRect();
+                const r = target.getBoundingClientRect();
+                slider.style.top = (r.bottom - h.top - 3) + 'px';
+            }
+        });
+
+        header.addEventListener('mouseleave', () => setTimeout(fixSlider, 10));
+        document.addEventListener('click', () => setTimeout(fixSlider, 50));
+        window.addEventListener('resize', fixSlider);
+        setTimeout(fixSlider, 250);
+    }
+});
+</script>
+
+
+<body>
+    <header><a class="logo" href="#">✳ <b>ХЛАМ<span>®</span></b></a>
+        <nav><button class="nav active" id="casesTab">Кейсы</button><button class="nav" id="inventoryTab">Инвентарь
+                <span id="count">0</span></button></nav>
+        <div class="wallet"><small>ТВОЙ БАЛАНС</small><strong><span id="balance">0</span> <i>Ŧ</i></strong></div>
+        <div class="avatar">Х</div>
+    </header>
+    <main>
+        <section id="casesView">
+            <div class="eyebrow"><span></span> СВАЛКА ВОЗМОЖНОСТЕЙ</div>
+            <div class="hero">
+                <div>
+                    <h1>Чей-то мусор.<br>Твой <em>джекпот.</em></h1>
+                    <p>Открывай кейсы. Находи странное.<br>Продавай за тугрики или собирай свою коллекцию.</p>
+                </div>
+                <div class="hero-sticker">100%<br><b>ОТБОРНЫЙ<br>ХЛАМ</b><span>↗</span></div>
+            </div>
+            <div class="section-head">
+                <h2>Выбирай, где копаться <span>24</span></h2><span class="muted">От дворовой находки до легенды</span>
+            </div>
+            <div id="cases" class="cases"></div>
+            <section class="workbench">
+                <div class="bench-top">
+                    <div><span class="eyebrow">СЕЙЧАС НА ВЕРСТАКЕ</span>
+                        <h2 id="selectedName"></h2>
+                    </div><button id="oddsBtn" class="text-button">Что внутри? ↗</button>
+                </div>
+                <div class="stage" id="stage">
+                    <div class="stage-grid"></div>
+                    <div class="stage-note">ХОРОШИЙ ХЛАМ<br>НА ДОРОГЕ НЕ ВАЛЯЕТСЯ.<br><b>ОН В КОРОБКЕ.</b></div>
+                    <div class="roulette" id="roulette">
+                        <div class="pointer"></div>
+                        <div class="reel" id="reel"></div>
+                    </div>
+                    <div id="mainBox" class="main-box"></div>
+                    <div class="result" id="result" hidden></div>
+                    <div class="stage-number">01 / 04</div>
+                </div>
+                <div class="action-area"><button class="primary" id="openBtn">додеп<span>↗</span></button>
+                    <div id="openHint" class="muted"></div>
+                    <div id="resultActions" hidden><button class="primary" id="sellBtn">Продать</button><button
+                            class="secondary" id="keepBtn">Сохранить ↗</button></div>
+                    <p id="status" role="status" aria-live="polite"></p>
+                </div>
+            </section>
+            <section class="contents">
+                <div class="section-head">
+                    <h2>Внутри коробки</h2><span class="muted">Шансы честные. Находки — как повезёт.</span>
+                </div>
+                <div id="lootGrid" class="loot-grid"></div>
+            </section>
+            <div class="bottom-note"><span>♻ ДАЁМ МУСОРУ ВТОРУЮ ЖИЗНЬ</span></div>
+        </section>
+        <section id="inventoryView" hidden>
+            <div class="eyebrow">ЛИЧНАЯ СВАЛКА</div>
+            <div class="section-head">
+                <h1>Твои <em>находки.</em></h1><button id="sellAll" class="secondary">Продать всё</button>
+            </div>
+            <p class="muted" id="inventorySummary"></p>
+            <div id="inventoryGrid" class="loot-grid"></div>
+        </section>
+
+<section id="tab-profile" class="hlam-profile-tab-section" style="display: none;">
+    <div class="hlam-profile-page-container">
+        <div class="hlam-profile-header-block">
+            <div>
+                <span class="hlam-badge">● ЛИЧНОЕ ДЕЛО ИГРОКА</span>
+                <h2>Профиль</h2>
+            </div>
+        </div>
+
+        <div class="hlam-profile-grid">
+            <div class="hlam-profile-panel">
+                <div class="hlam-avatar-section">
+                    <label for="avatarGalleryInput" class="hlam-avatar-wrapper" title="Загрузить из галереи">
+                        <img id="profileAvatarPreview" src="" alt="" style="display: none;">
+                        <span id="profileAvatarFallback">Х</span>
+                        <div class="hlam-avatar-edit-hint">📷</div>
+                    </label>
+                    <input type="file" id="avatarGalleryInput" accept="image/*" hidden>
+
+                    <div class="hlam-avatar-actions">
+                        <button type="button" id="triggerGalleryBtn" class="hlam-secondary-btn">Загрузить из галереи</button>
+                        <button type="button" id="removeAvatarBtn" class="hlam-text-danger" style="display: none;">Удалить фото</button>
+                    </div>
+                </div>
+
+                <div class="hlam-form-group">
+                    <div class="hlam-label-row">
+                        <label for="playerNickInput">НИКНЕЙМ В ИГРЕ</label>
+                        <span id="nickCooldownTimer" class="hlam-timer-tag">Смена доступна</span>
+                    </div>
+                    <div class="hlam-input-inline">
+                        <input type="text" id="playerNickInput" placeholder="Придумай ник..." maxlength="18">
+                        <button type="button" id="saveNickBtn" class="hlam-accent-btn">Сменить</button>
+                    </div>
+                </div>
+
+                <div class="hlam-form-group">
+                    <label for="playerFullNameInput">ИМЯ И ФАМИЛИЯ</label>
+                    <input type="text" id="playerFullNameInput" placeholder="Иван Иванов" maxlength="40">
+                </div>
+                <div class="hlam-contacts-header" style="margin-top: 18px;">
+                    <span>КОНТАКТНЫЕ ДАННЫЕ</span>
+                    <button type="button" id="togglePrivacyBtn" class="hlam-eye-btn">
+                        <span id="eyeIcon">👁️</span> <span id="eyeText">Скрыть</span>
+                    </button>
+                </div>
+
+                <div class="hlam-form-group">
+                    <label for="playerEmailInput">ЭЛЕКТРОННАЯ ПОЧТА</label>
+                    <input type="email" id="playerEmailInput" placeholder="player@example.com">
+                    <div id="maskedEmailDisplay" class="hlam-masked-field" style="display: none;"></div>
+                </div>
+
+                <div class="hlam-form-group" style="position: relative;">
+                    <label for="playerPhoneInput">НОМЕР ТЕЛЕФОНА</label>
+                    <div class="hlam-phone-box" id="phoneInputWrapper">
+                        <button type="button" id="countryPickerBtn" class="hlam-country-btn">
+                            <span id="selectedCountryFlag">🇷🇺</span>
+                            <span id="selectedCountryCode">+7</span>
+                            <span class="hlam-chevron">▾</span>
+                        </button>
+                        <input type="tel" id="playerPhoneInput" placeholder="666 625 77 58" maxlength="16">
+                    </div>
+                    <div id="countryDropdown" class="hlam-country-dropdown" style="display: none;">
+                        <input type="text" id="countrySearchInput" class="hlam-country-search" placeholder="Поиск страны или кода...">
+                        <div id="countryListContainer" class="hlam-country-list"></div>
+                    </div>
+                    <div id="maskedPhoneDisplay" class="hlam-masked-field" style="display: none;"></div>
+                </div>
+
+                <div class="hlam-profile-footer">
+                    <span id="profileSaveToast" class="hlam-save-status">● Сохраняется локально</span>
+                    <button type="button" id="saveGeneralProfileBtn" class="hlam-accent-btn">Сохранить данные</button>
+                </div>
+            </div>
+
+            <div class="hlam-profile-panel">
+                <div class="hlam-contacts-header">
+                    <div class="hlam-lb-tabs" id="leaderboardTabs">
+                        <button type="button" class="hlam-lb-tab active" data-lb-mode="rich">🏆 Топ 25 богачей</button>
+                        <button type="button" class="hlam-lb-tab" data-lb-mode="items">🎒 По предметам</button>
+                        <button type="button" class="hlam-lb-tab" data-lb-mode="members">👥 Участники</button>
+                    </div>
+                    <button type="button" id="refreshLeaderboardBtn" class="hlam-eye-btn" title="Обновить">↻</button>
+                </div>
+                <div id="leaderboardListContainer" class="hlam-leaderboard-list">
+                    <div class="hlam-muted-text" style="text-align: center; padding: 30px 0;">Загрузка списка...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+
+     <footer><a class="logo" href="#">✳ <b>ХЛАМ</b></a><span></span><span>СДЕЛАНО ИЗ
+        НИЧЕГО © 2026</span></footer>
+
+    
+
+    <script src="fx.js"></script>
+    <script src="economy-core.js"></script>
+    <script src="expansion.js"></script>
+    <script src="app.js"></script>
+    <script src="upgrade-core.js"></script>
+    <script src="upgrade.js"></script>
+    <script src="craft-core.js"></script>
+    <script src="craft.js"></script>
+    <script src="batch.js"></script>
+    <script src="market.js"></script>
+    <script src="catalog-ui.js"></script>
+    <script src="profile.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="cloud.js"></script>
+
+
+</body>
+
+</html>
