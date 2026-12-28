@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Упаковщик облака</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #0d1117; color: #c9d1d9; padding: 40px; max-width: 600px; margin: 0 auto; }
+  .box { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 24px; }
+  h2 { margin-top: 0; color: #58a6ff; }
+  label { display: block; margin: 16px 0 6px; font-weight: 600; }
+  input { width: 100%; padding: 10px; background: #0d1117; border: 1px solid #30363d; color: #fff; border-radius: 6px; box-sizing: border-box; }
+  button { margin-top: 20px; width: 100%; padding: 12px; background: #238636; color: #fff; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; }
+  button:hover { background: #2ea043; }
+  #log { margin-top: 15px; font-size: 14px; color: #8b949e; white-space: pre-line; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h2>Создать защищённое облако</h2>
+  <label>1. Выбери папку со всеми твоими файлами:</label>
+  <input type="file" id="folderInput" webkitdirectory directory multiple>
+  <label>2. Придумай пароль для входа:</label>
+  <input type="password" id="passInput" placeholder="Введи надёжный пароль">
+  <button onclick="build()">Зашифровать и скачать архив для GitHub</button>
+  <div id="log"></div>
+</div>
+<script>
+const crcTable = new Uint32Array(256);
+for (let i = 0; i < 256; i++) {
+  let c = i;
+  for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+  crcTable[i] = c;
+}
+function crc32(buf) {
+  let crc = 0xFFFFFFFF;
+  for (let i = 0; i < buf.length; i++) crc = crcTable[(crc ^ buf[i]) & 0xFF] ^ (crc >>> 8);
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+function createZip(files) {
+  const enc = new TextEncoder();
+  const parts = [];
+  const cd = [];
+  let offset = 0;
+  for (const f of files) {
+    const nameBytes = enc.encode(f.name);
+    const data = new Uint8Array(f.data);
+    const crc = crc32(data);
+    const lh = new Uint8Array(30 + nameBytes.length);
+    const lv = new DataView(lh.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x0800, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, data.length, true);
+    lv.setUint32(22, data.length, true);
+    lv.setUint16(26, nameBytes.length, true);
+    lh.set(nameBytes, 30);
+    parts.push(lh, data);
+
+    const ch = new Uint8Array(46 + nameBytes.length);
+    const cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, data.length, true);
+    cv.setUint32(24, data.length, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint32(42, offset, true);
+    ch.set(nameBytes, 46);
+    cd.push(ch);
+    offset += lh.length + data.length;
+  }
+  const cdSize = cd.reduce((s, b) => s + b.length, 0);
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, files.length, true);
+  ev.setUint16(10, files.length, true);
+  ev.setUint32(12, cdSize, true);
+  ev.setUint32(16, offset, true);
+  return new Blob([...parts, ...cd, eocd], { type: "application/zip" });
+}
+const viewerHead = `<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Моё облако</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; background: #0d1117; color: #c9d1d9; margin: 0; padding: 20px; }
+  .container { max-width: 900px; margin: 0 auto; }
+  .login-box { max-width: 360px; margin: 100px auto; background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 24px; text-align: center; }
+  input { width: 100%; padding: 10px; margin: 12px 0; background: #0d1117; border: 1px solid #30363d; color: #fff; border-radius: 6px; box-sizing: border-box; }
+  button { background: #238636; color: #fff; border: none; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; width: 100%; }
+  button:hover { background: #2ea043; }
+  .header { display: flex; align-items: center; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid #30363d; margin-bottom: 16px; font-size: 18px; }
+  .crumb { color: #58a6ff; cursor: pointer; }
+  .crumb:hover { text-decoration: underline; }
+  .list { border: 1px solid #30363d; border-radius: 6px; overflow: hidden; }
+  .item { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: #161b22; border-bottom: 1px solid #30363d; cursor: pointer; }
+  .item:last-child { border-bottom: none; }
+  .item:hover { background: #1f242c; }
+  .name { display: flex; align-items: center; gap: 10px; }
+  .link-name { color: #58a6ff; }
+  .size { color: #8b949e; font-size: 13px; }
+  .hidden { display: none; }
+  .err { color: #f85149; font-size: 14px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div id="loginScreen" class="login-box">
+  <h3>Доступ ограничен</h3>
+  <input type="password" id="pwd" placeholder="Введи пароль" onkeydown="if(event.key==='Enter') unlock()">
+  <button onclick="unlock()">Открыть</button>
+  <div id="err" class="err"></div>
+</div>
+<div id="appScreen" class="container hidden">
+  <div class="header" id="breadcrumbs"></div>
+  <div class="list" id="fileList"></div>
+</div>
+<script>
+let cryptoKey = null;
+let tree = {};
+let currentPath = [];
+
+async function deriveKey(password, salt) {
+  const enc = new TextEncoder();
+  const keyMaterial = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt: salt, iterations: 100000, hash: "SHA-256" },
+    keyMaterial,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["decrypt"]
+  );
+}
+
+function hexToBuf(hex) {
+  const bytes = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < hex.length; i += 2) bytes[i / 2] = parseInt(hex.substr(i, 2), 16);
+  return bytes;
+}
+
+async function decryptData(buf, ivHex) {
+  const iv = hexToBuf(ivHex);
+  return await crypto.subtle.decrypt({ name: "AES-GCM", iv: iv }, cryptoKey, buf);
+}
+
+async function unlock() {
+  const pwd = document.getElementById("pwd").value;
+  const err = document.getElementById("err");
+  err.textContent = "Проверка...";
+  try {
+    const res = await fetch("data/manifest.bin");
+    const raw = new Uint8Array(await res.arrayBuffer());
+    const salt = raw.slice(0, 16);
+    const iv = raw.slice(16, 28);
+    const cipher = raw.slice(28);
+    cryptoKey = await deriveKey(pwd, salt);
+    const dec = await crypto.subtle.decrypt({ name: "AES-GCM", iv: iv }, cryptoKey, cipher);
+    tree = JSON.parse(new TextDecoder().decode(dec));
+    document.getElementById("loginScreen").classList.add("hidden");
+    document.getElementById("appScreen").classList.remove("hidden");
+    render();
+  } catch (e) {
+    err.textContent = "Неверный пароль или ошибка загрузки";
+  }
+}
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + " Б";
+  if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " КБ";
+  return (bytes / 1048576).toFixed(1) + " МБ";
+}
+
+function render() {
+  const bc = document.getElementById("breadcrumbs");
+  bc.innerHTML = '<span class="crumb" onclick="goTo(-1)">Главная</span>';
+  currentPath.forEach((p, i) => {
+    bc.innerHTML += ' / <span class="crumb" onclick="goTo(' + i + ')">' + p + '</span>';
+  });
+
+  let node = tree;
+  for (const p of currentPath) node = node.folders[p];
+
+  const list = document.getElementById("fileList");
+  list.innerHTML = "";
+
+  if (currentPath.length > 0) {
+    const back = document.createElement("div");
+    back.className = "item";
+    back.innerHTML = '<div class="name">📁 ..</div>';
+    back.onclick = () => { currentPath.pop(); render(); };
+    list.appendChild(back);
+  }
+
+  Object.keys(node.folders || {}).sort().forEach(name => {
+    const div = document.createElement("div");
+    div.className = "item";
+    div.innerHTML = '<div class="name">📁 ' + name + '</div><div class="size">Папка</div>';
+    div.onclick = () => { currentPath.push(name); render(); };
+    list.appendChild(div);
+  });
+
+  (node.files || []).sort((a,b) => a.name.localeCompare(b.name)).forEach(f => {
+    const div = document.createElement("div");
+    div.className = "item";
+    if (f.isLink) {
+      const cleanName = f.name.replace(/\\.link\\.txt$/i, "");
+      div.innerHTML = '<div class="name link-name">🔗 ' + cleanName + '</div><div class="size">Ссылка (Mega)</div>';
+      div.onclick = () => openLink(f, div);
+    } else {
+      div.innerHTML = '<div class="name">📄 ' + f.name + '</div><div class="size">' + formatSize(f.size) + '</div>';
+      div.onclick = () => downloadFile(f, div);
+    }
+    list.appendChild(div);
+  });
+}
+
+function goTo(idx) {
+  currentPath = idx === -1 ? [] : currentPath.slice(0, idx + 1);
+  render();
+}
+
+async function openLink(f, el) {
+  const sizeEl = el.querySelector(".size");
+  const oldText = sizeEl.textContent;
+  sizeEl.textContent = "Открытие...";
+  try {
+    const res = await fetch("data/" + f.id);
+    const buf = await res.arrayBuffer();
+    const dec = await decryptData(buf, f.iv);
+    const url = new TextDecoder().decode(dec).trim();
+    window.open(url, "_blank");
+  } catch (e) {
+    alert("Ошибка при открытии ссылки");
+  }
+  sizeEl.textContent = oldText;
+}
+
+async function downloadFile(f, el) {
+  const sizeEl = el.querySelector(".size");
+  const oldText = sizeEl.textContent;
+  sizeEl.textContent = "Расшифровка...";
+  try {
+    const res = await fetch("data/" + f.id);
+    const buf = await res.arrayBuffer();
+    const dec = await decryptData(buf, f.iv);
+    const blob = new Blob([dec]);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = f.name;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  } catch (e) {
+    alert("Ошибка при скачивании файла");
+  }
+  sizeEl.textContent = oldText;
+}
+`;
+
+const viewerTemplate = viewerHead + "</" + "script>\n</body>\n</html>";
+
+function bufToHex(buf) {
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function build() {
+  const files = document.getElementById("folderInput").files;
+  const pwd = document.getElementById("passInput").value;
+  const log = document.getElementById("log");
+
+  if (!files.length) return alert("Сначала выбери папку!");
+  if (!pwd) return alert("Введи пароль!");
+
+  log.textContent = "Генерация ключей...";
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const enc = new TextEncoder();
+  const keyMaterial = await crypto.subtle.importKey("raw", enc.encode(pwd), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt: salt, iterations: 100000, hash: "SHA-256" },
+    keyMaterial,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["encrypt"]
+  );
+
+  const zipFiles = [{ name: "index.html", data: enc.encode(viewerTemplate) }];
+  const tree = { folders: {}, files: [] };
+
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i];
+    log.textContent = `Шифрование (${i + 1}/${files.length}): ${file.name}`;
+    const parts = file.webkitRelativePath.split("/");
+    parts.shift();
+    const fileName = parts.pop();
+
+    let curr = tree;
+    for (const p of parts) {
+      if (!curr.folders[p]) curr.folders[p] = { folders: {}, files: [] };
+      curr = curr.folders[p];
+    }
+
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const buf = await file.arrayBuffer();
+    const encrypted = await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, buf);
+    const id = "f_" + i + ".bin";
+    const isLink = /\.link\.txt$/i.test(fileName);
+
+    zipFiles.push({ name: "data/" + id, data: encrypted });
+    curr.files.push({ name: fileName, size: file.size, id: id, iv: bufToHex(iv), isLink: isLink });
+  }
+
+  log.textContent = "Упаковка структуры папок...";
+  const mIv = crypto.getRandomValues(new Uint8Array(12));
+  const mEnc = await crypto.subtle.encrypt({ name: "AES-GCM", iv: mIv }, key, enc.encode(JSON.stringify(tree)));
+  const manifest = new Uint8Array(16 + 12 + mEnc.byteLength);
+  manifest.set(salt, 0);
+  manifest.set(mIv, 16);
+  manifest.set(new Uint8Array(mEnc), 28);
+  zipFiles.push({ name: "data/manifest.bin", data: manifest });
+
+  log.textContent = "Создание итогового архива...";
+  const content = createZip(zipFiles);
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(content);
+  a.download = "github-cloud.zip";
+  a.click();
+  log.textContent = "Готово! Распакуй github-cloud.zip и загрузи содержимое на GitHub.";
+}
+</script>
+</body>
+</html>
