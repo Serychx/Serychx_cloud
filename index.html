@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Моё облако</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; background: #0d1117; color: #c9d1d9; margin: 0; padding: 20px; }
+  .container { max-width: 900px; margin: 0 auto; }
+  .login-box { max-width: 360px; margin: 100px auto; background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 24px; text-align: center; }
+  input { width: 100%; padding: 10px; margin: 12px 0; background: #0d1117; border: 1px solid #30363d; color: #fff; border-radius: 6px; box-sizing: border-box; }
+  button { background: #238636; color: #fff; border: none; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; width: 100%; }
+  button:hover { background: #2ea043; }
+  .header { display: flex; align-items: center; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid #30363d; margin-bottom: 16px; font-size: 18px; }
+  .crumb { color: #58a6ff; cursor: pointer; }
+  .crumb:hover { text-decoration: underline; }
+  .list { border: 1px solid #30363d; border-radius: 6px; overflow: hidden; }
+  .item { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: #161b22; border-bottom: 1px solid #30363d; cursor: pointer; }
+  .item:last-child { border-bottom: none; }
+  .item:hover { background: #1f242c; }
+  .name { display: flex; align-items: center; gap: 10px; }
+  .link-name { color: #58a6ff; }
+  .size { color: #8b949e; font-size: 13px; }
+  .hidden { display: none; }
+  .err { color: #f85149; font-size: 14px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div id="loginScreen" class="login-box">
+  <h3>Доступ ограничен</h3>
+  <input type="password" id="pwd" placeholder="Введи пароль" onkeydown="if(event.key==='Enter') unlock()">
+  <button onclick="unlock()">Открыть</button>
+  <div id="err" class="err"></div>
+</div>
+<div id="appScreen" class="container hidden">
+  <div class="header" id="breadcrumbs"></div>
+  <div class="list" id="fileList"></div>
+</div>
+<script>
+let cryptoKey = null;
+let tree = {};
+let currentPath = [];
+
+async function deriveKey(password, salt) {
+  const enc = new TextEncoder();
+  const keyMaterial = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt: salt, iterations: 100000, hash: "SHA-256" },
+    keyMaterial,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["decrypt"]
+  );
+}
+
+function hexToBuf(hex) {
+  const bytes = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < hex.length; i += 2) bytes[i / 2] = parseInt(hex.substr(i, 2), 16);
+  return bytes;
+}
+
+async function decryptData(buf, ivHex) {
+  const iv = hexToBuf(ivHex);
+  return await crypto.subtle.decrypt({ name: "AES-GCM", iv: iv }, cryptoKey, buf);
+}
+
+async function unlock() {
+  const pwd = document.getElementById("pwd").value;
+  const err = document.getElementById("err");
+  err.textContent = "Проверка...";
+  try {
+    const res = await fetch("data/manifest.bin");
+    const raw = new Uint8Array(await res.arrayBuffer());
+    const salt = raw.slice(0, 16);
+    const iv = raw.slice(16, 28);
+    const cipher = raw.slice(28);
+    cryptoKey = await deriveKey(pwd, salt);
+    const dec = await crypto.subtle.decrypt({ name: "AES-GCM", iv: iv }, cryptoKey, cipher);
+    tree = JSON.parse(new TextDecoder().decode(dec));
+    document.getElementById("loginScreen").classList.add("hidden");
+    document.getElementById("appScreen").classList.remove("hidden");
+    render();
+  } catch (e) {
+    err.textContent = "Неверный пароль или ошибка загрузки";
+  }
+}
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + " Б";
+  if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " КБ";
+  return (bytes / 1048576).toFixed(1) + " МБ";
+}
+
+function render() {
+  const bc = document.getElementById("breadcrumbs");
+  bc.innerHTML = '<span class="crumb" onclick="goTo(-1)">Главная</span>';
+  currentPath.forEach((p, i) => {
+    bc.innerHTML += ' / <span class="crumb" onclick="goTo(' + i + ')">' + p + '</span>';
+  });
+
+  let node = tree;
+  for (const p of currentPath) node = node.folders[p];
+
+  const list = document.getElementById("fileList");
+  list.innerHTML = "";
+
+  if (currentPath.length > 0) {
+    const back = document.createElement("div");
+    back.className = "item";
+    back.innerHTML = '<div class="name">📁 ..</div>';
+    back.onclick = () => { currentPath.pop(); render(); };
+    list.appendChild(back);
+  }
+
+  Object.keys(node.folders || {}).sort().forEach(name => {
+    const div = document.createElement("div");
+    div.className = "item";
+    div.innerHTML = '<div class="name">📁 ' + name + '</div><div class="size">Папка</div>';
+    div.onclick = () => { currentPath.push(name); render(); };
+    list.appendChild(div);
+  });
+
+  (node.files || []).sort((a,b) => a.name.localeCompare(b.name)).forEach(f => {
+    const div = document.createElement("div");
+    div.className = "item";
+    if (f.isLink) {
+      const cleanName = f.name.replace(/\.link\.txt$/i, "");
+      div.innerHTML = '<div class="name link-name">🔗 ' + cleanName + '</div><div class="size">Ссылка (Mega)</div>';
+      div.onclick = () => openLink(f, div);
+    } else {
+      div.innerHTML = '<div class="name">📄 ' + f.name + '</div><div class="size">' + formatSize(f.size) + '</div>';
+      div.onclick = () => downloadFile(f, div);
+    }
+    list.appendChild(div);
+  });
+}
+
+function goTo(idx) {
+  currentPath = idx === -1 ? [] : currentPath.slice(0, idx + 1);
+  render();
+}
+
+async function openLink(f, el) {
+  const sizeEl = el.querySelector(".size");
+  const oldText = sizeEl.textContent;
+  sizeEl.textContent = "Открытие...";
+  try {
+    const res = await fetch("data/" + f.id);
+    const buf = await res.arrayBuffer();
+    const dec = await decryptData(buf, f.iv);
+    const url = new TextDecoder().decode(dec).trim();
+    window.open(url, "_blank");
+  } catch (e) {
+    alert("Ошибка при открытии ссылки");
+  }
+  sizeEl.textContent = oldText;
+}
+
+async function downloadFile(f, el) {
+  const sizeEl = el.querySelector(".size");
+  const oldText = sizeEl.textContent;
+  sizeEl.textContent = "Расшифровка...";
+  try {
+    const res = await fetch("data/" + f.id);
+    const buf = await res.arrayBuffer();
+    const dec = await decryptData(buf, f.iv);
+    const blob = new Blob([dec]);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = f.name;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  } catch (e) {
+    alert("Ошибка при скачивании файла");
+  }
+  sizeEl.textContent = oldText;
+}
+</script>
+</body>
+</html>
